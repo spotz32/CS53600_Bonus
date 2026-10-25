@@ -102,6 +102,24 @@ project A\glass-sender\build\outputs\apk\debug\glass-sender-debug.apk
 project A\phone-receiver\build\outputs\apk\debug\phone-receiver-debug.apk
 ```
 
+## One-command launcher
+
+With the phone and Air 2 connected by USB, run this from any PowerShell location:
+
+```powershell
+& "C:\Users\gmato\Desktop\CS53600\Bonus\project A\scripts\Start-PartA.ps1"
+```
+
+The launcher checks both ADB devices, restarts ADB once if necessary, waits while you connect the phone to the same Wi-Fi/hotspot as the glasses, discovers the phone address, builds and installs both applications, starts them in the correct order, opens the laptop stream, and checks the logs for a real received frame. It cannot select a protected Wi-Fi network or reconnect a missing USB device without your physical input.
+
+After ordinary streaming works, run the graded 90-second test with:
+
+```powershell
+& "C:\Users\gmato\Desktop\CS53600\Bonus\project A\scripts\Start-PartA.ps1" `
+    -SkipBuild `
+    -Run90SecondTest
+```
+
 ## Diagnose connected devices
 
 ```powershell

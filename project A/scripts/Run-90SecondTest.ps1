@@ -13,7 +13,8 @@ param(
     [int]$RelayPort = 8081,
     [ValidateSet(0, 90, 180, 270)]
     [int]$Rotation = 0,
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [switch]$OpenBrowser
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,6 +47,9 @@ Start-Sleep -Seconds 2
     -NoBuild
 
 Write-Host "Open http://${PhoneHost}:$RelayPort/ on the laptop to include the relay in the demo."
+if ($OpenBrowser) {
+    Start-Process "http://${PhoneHost}:$RelayPort/"
+}
 Start-Sleep -Seconds 3
 try {
     $partAHealth = Invoke-RestMethod -Uri "http://${PhoneHost}:$RelayPort/health" -TimeoutSec 5

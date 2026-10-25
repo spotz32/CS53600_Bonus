@@ -8,7 +8,7 @@ import java.io.IOException;
 /** Wire format shared by the glasses sender and phone receiver. */
 public final class StreamProtocol {
     public static final int MAGIC = 0x43533536; // ASCII "CS56"
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final int MAX_JPEG_BYTES = 5 * 1024 * 1024;
 
     private StreamProtocol() {
@@ -38,6 +38,10 @@ public final class StreamProtocol {
             int width,
             int height,
             int rotationDegrees,
+            int qualityTier,
+            int jpegQuality,
+            int targetFps,
+            int previousSendTimeMs,
             byte[] jpeg
     ) throws IOException {
         if (jpeg.length <= 0 || jpeg.length > MAX_JPEG_BYTES) {
@@ -49,6 +53,10 @@ public final class StreamProtocol {
         output.writeInt(width);
         output.writeInt(height);
         output.writeInt(rotationDegrees);
+        output.writeInt(qualityTier);
+        output.writeInt(jpegQuality);
+        output.writeInt(targetFps);
+        output.writeInt(previousSendTimeMs);
         output.write(jpeg);
         output.flush();
     }
@@ -69,6 +77,10 @@ public final class StreamProtocol {
                 input.readLong(),
                 input.readInt(),
                 input.readInt(),
+                input.readInt(),
+                input.readInt(),
+                input.readInt(),
+                input.readInt(),
                 input.readInt()
         );
     }
@@ -80,6 +92,10 @@ public final class StreamProtocol {
         public final int width;
         public final int height;
         public final int rotationDegrees;
+        public final int qualityTier;
+        public final int jpegQuality;
+        public final int targetFps;
+        public final int previousSendTimeMs;
 
         public FrameHeader(
                 int jpegLength,
@@ -87,7 +103,11 @@ public final class StreamProtocol {
                 long captureTimeMs,
                 int width,
                 int height,
-                int rotationDegrees
+                int rotationDegrees,
+                int qualityTier,
+                int jpegQuality,
+                int targetFps,
+                int previousSendTimeMs
         ) {
             this.jpegLength = jpegLength;
             this.sequence = sequence;
@@ -95,6 +115,10 @@ public final class StreamProtocol {
             this.width = width;
             this.height = height;
             this.rotationDegrees = rotationDegrees;
+            this.qualityTier = qualityTier;
+            this.jpegQuality = jpegQuality;
+            this.targetFps = targetFps;
+            this.previousSendTimeMs = previousSendTimeMs;
         }
     }
 }

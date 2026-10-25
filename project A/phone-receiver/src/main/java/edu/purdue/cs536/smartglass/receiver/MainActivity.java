@@ -37,9 +37,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @SuppressLint("SetTextI18n") // This technical prototype intentionally displays live numeric state.
 public final class MainActivity extends Activity
         implements StreamReceiver.Listener, RelayHttpServer.ErrorListener {
-    private static final long TEST_DURATION_MS = 90_000;
     private static final long STALL_THRESHOLD_MS = 500;
-    private static final long TEST_FAILURE_GAP_MS = 2_000;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final AtomicLong receivedFrames = new AtomicLong();
@@ -55,11 +53,9 @@ public final class MainActivity extends Activity
     private EditText relayPortInput;
     private Button startButton;
     private Button stopButton;
-    private Button testButton;
     private TextView addressText;
     private TextView statusText;
     private TextView statsText;
-    private TextView testText;
 
     private StreamReceiver receiver;
     private RelayHttpServer relay;
@@ -71,18 +67,16 @@ public final class MainActivity extends Activity
     private volatile long previousSequence = -1;
     private volatile long lastClockDeltaMs;
     private volatile String peer = "none";
-    private volatile boolean autoTestPending;
-
-    private volatile boolean testRunning;
-    private volatile long testStartedMs;
-    private volatile long testStartFrames;
-    private volatile long testStartDisconnects;
-    private volatile long testMaxGapMs;
+    private volatile String adaptiveTier = "UNKNOWN";
+    private volatile int senderJpegQuality;
+    private volatile int senderTargetFps;
+    private volatile int senderSendTimeMs;
+    private volatile String senderFrameSize = "unknown";
 
     private final Runnable statsUpdater = new Runnable() {
         @Override
         public void run() {
-            updateStatsAndTest();
+            updateStats();
             mainHandler.postDelayed(this, 1000);
         }
     };
@@ -155,21 +149,15 @@ public final class MainActivity extends Activity
         stopButton.setText(R.string.stop_receiver);
         stopButton.setEnabled(false);
         stopButton.setOnClickListener(view -> stopServices("Stopped by user"));
-        testButton = new Button(this);
-        testButton.setText(R.string.run_test);
-        testButton.setEnabled(false);
-        testButton.setOnClickListener(view -> beginNinetySecondTest());
         buttonRow.addView(startButton, new LinearLayout.LayoutParams(0, dp(48), 1f));
         buttonRow.addView(stopButton, new LinearLayout.LayoutParams(0, dp(48), 1f));
-        buttonRow.addView(testButton, new LinearLayout.LayoutParams(0, dp(48), 1f));
         controls.addView(buttonRow, matchWrap());
 
         statusText = text("Receiver stopped", 15, Color.rgb(122, 231, 199));
-        statsText = text("Frames: 0 | 0.0 FPS | 0.00 Mbps", 13, Color.LTGRAY);
-        testText = text("90-second test has not run", 13, Color.LTGRAY);
+        statsText = text("Elapsed: 00:00 | Frames: 0 | 0.0 FPS | 0.00 Mbps",
+                13, Color.LTGRAY);
         controls.addView(statusText, matchWrap());
         controls.addView(statsText, matchWrap());
-        controls.addView(testText, matchWrap());
 
         root.addView(controls, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -189,7 +177,6 @@ public final class MainActivity extends Activity
         if (relayPort > 0) {
             relayPortInput.setText(Integer.toString(relayPort));
         }
-        autoTestPending = intent.getBooleanExtra("test_90s", false);
     }
 
     private void startServices() {
@@ -233,13 +220,10 @@ public final class MainActivity extends Activity
     private void stopServices(String reason) {
         receiver.stop();
         relay.stop();
-        testRunning = false;
-        autoTestPending = false;
         logger.log("SERVICES_STOPPED", receivedFrames.get(), receivedBytes.get(), reason);
         statusText.setText(reason);
         startButton.setEnabled(true);
         stopButton.setEnabled(false);
-        testButton.setEnabled(false);
         streamPortInput.setEnabled(true);
         relayPortInput.setEnabled(true);
     }
@@ -254,8 +238,11 @@ public final class MainActivity extends Activity
         lastFrameElapsedMs = 0;
         lastClockDeltaMs = 0;
         peer = "none";
-        testRunning = false;
-        testText.setText("90-second test has not run");
+        adaptiveTier = "UNKNOWN";
+        senderJpegQuality = 0;
+        senderTargetFps = 0;
+        senderSendTimeMs = 0;
+        senderFrameSize = "unknown";
     }
 
     @Override
@@ -279,9 +266,6 @@ public final class MainActivity extends Activity
         if (gapMs > STALL_THRESHOLD_MS) {
             stalls.incrementAndGet();
         }
-        if (testRunning && gapMs > testMaxGapMs) {
-            testMaxGapMs = gapMs;
-        }
         long priorSequence = previousSequence;
         if (priorSequence >= 0 && frame.sequence > priorSequence + 1) {
             droppedFrames.addAndGet(frame.sequence - priorSequence - 1);
@@ -290,17 +274,29 @@ public final class MainActivity extends Activity
         receivedFrames.incrementAndGet();
         receivedBytes.addAndGet(frame.jpeg.length);
         lastClockDeltaMs = frame.receiveTimeMs - frame.captureTimeMs;
+        String nextTier = qualityTierLabel(frame.qualityTier);
+        boolean tierChanged = !nextTier.equals(adaptiveTier);
+        adaptiveTier = nextTier;
+        senderJpegQuality = frame.jpegQuality;
+        senderTargetFps = frame.targetFps;
+        senderSendTimeMs = frame.senderSendTimeMs;
+        senderFrameSize = frame.width + "x" + frame.height;
         relay.publish(frame);
         logger.log("FRAME_RECEIVED", frame.sequence, frame.jpeg.length,
                 "clock_delta_ms=" + lastClockDeltaMs
                         + ";gap_ms=" + gapMs
-                        + ";size=" + frame.width + "x" + frame.height);
+                        + ";tier=" + adaptiveTier
+                        + ";quality=" + senderJpegQuality
+                        + ";target_fps=" + senderTargetFps
+                        + ";sender_send_ms=" + senderSendTimeMs
+                        + ";size=" + senderFrameSize);
+        if (tierChanged) {
+            logger.log("QUALITY_CHANGED", frame.sequence, frame.jpeg.length, adaptiveTier);
+            runOnUiThread(() -> statusText.setText(
+                    "Glasses connected: " + peer + " | Adaptive " + adaptiveTier));
+        }
         queueFrameForDisplay(frame.jpeg);
 
-        if (autoTestPending && !testRunning) {
-            autoTestPending = false;
-            runOnUiThread(this::beginNinetySecondTest);
-        }
     }
 
     private void queueFrameForDisplay(byte[] jpeg) {
@@ -329,7 +325,6 @@ public final class MainActivity extends Activity
             if (previous != null && previous != next && !previous.isRecycled()) {
                 previous.recycle();
             }
-            testButton.setEnabled(receiver.isRunning() && !testRunning);
         }
         renderPosted.set(false);
         if (pendingBitmap.get() != null && renderPosted.compareAndSet(false, true)) {
@@ -343,7 +338,6 @@ public final class MainActivity extends Activity
         logger.log("GLASSES_DISCONNECTED", previousSequence, 0, reason);
         runOnUiThread(() -> {
             statusText.setText("Glasses disconnected; still listening: " + reason);
-            testButton.setEnabled(false);
         });
     }
 
@@ -359,61 +353,50 @@ public final class MainActivity extends Activity
         runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_LONG).show());
     }
 
-    private void beginNinetySecondTest() {
-        long sinceLastFrame = lastFrameElapsedMs == 0
-                ? Long.MAX_VALUE : SystemClock.elapsedRealtime() - lastFrameElapsedMs;
-        if (!receiver.isRunning() || sinceLastFrame > 2_000) {
-            showError("Start the stream and wait for live frames before running the test.");
-            return;
-        }
-        testRunning = true;
-        testStartedMs = SystemClock.elapsedRealtime();
-        testStartFrames = receivedFrames.get();
-        testStartDisconnects = disconnects.get();
-        testMaxGapMs = 0;
-        testButton.setEnabled(false);
-        testText.setText("90-second test running…");
-        logger.log("TEST_90S_STARTED", previousSequence, 0, "");
-    }
-
-    private void updateStatsAndTest() {
+    private void updateStats() {
         long frames = receivedFrames.get();
         long bytes = receivedBytes.get();
         long elapsedMs = serviceStartedMs == 0
                 ? 0 : Math.max(1, SystemClock.elapsedRealtime() - serviceStartedMs);
         double fps = elapsedMs == 0 ? 0 : frames * 1000.0 / elapsedMs;
         double mbps = elapsedMs == 0 ? 0 : bytes * 8.0 / elapsedMs / 1000.0;
-        statsText.setText(String.format(Locale.US,
-                "Frames: %d | Dropped: %d | Stalls: %d | %.1f FPS | %.2f Mbps"
-                        + " | clock Δ: %d ms | laptop clients: %d",
+        String elapsed = formatElapsed(elapsedMs);
+        String metrics = String.format(Locale.US,
+                "Elapsed: %s | Network: %s Q%d %d FPS | %s | sender send: %d ms"
+                        + " | Frames: %d | Dropped: %d | Stalls: %d | %.1f FPS"
+                        + " | %.2f Mbps | clock delta: %d ms | laptop clients: %d",
+                elapsed, adaptiveTier, senderJpegQuality, senderTargetFps,
+                senderFrameSize, senderSendTimeMs,
                 frames, droppedFrames.get(), stalls.get(), fps, mbps,
-                lastClockDeltaMs, relay.clientCount()));
+                lastClockDeltaMs, relay.clientCount());
+        statsText.setText(metrics);
+        relay.publishStatus(
+                statusText.getText().toString(), metrics, elapsed, frames,
+                droppedFrames.get(), stalls.get(), disconnects.get(), fps, mbps,
+                lastClockDeltaMs, peer);
+    }
 
-        if (testRunning) {
-            long elapsed = SystemClock.elapsedRealtime() - testStartedMs;
-            long remainingSeconds = Math.max(0, (TEST_DURATION_MS - elapsed + 999) / 1000);
-            testText.setText("90-second test: " + remainingSeconds + " s remaining");
-            if (elapsed >= TEST_DURATION_MS) {
-                finishNinetySecondTest();
-            }
+    private String qualityTierLabel(int protocolValue) {
+        switch (protocolValue) {
+            case 0:
+                return "GOOD";
+            case 1:
+                return "MODERATE";
+            case 2:
+                return "POOR";
+            default:
+                return "UNKNOWN(" + protocolValue + ")";
         }
     }
 
-    private void finishNinetySecondTest() {
-        testRunning = false;
-        long testFrames = receivedFrames.get() - testStartFrames;
-        long testDisconnects = disconnects.get() - testStartDisconnects;
-        boolean passed = testFrames >= 90
-                && testDisconnects == 0
-                && testMaxGapMs < TEST_FAILURE_GAP_MS;
-        String result = String.format(Locale.US,
-                "%s: %d frames; disconnects=%d; maximum gap=%d ms",
-                passed ? "PASS" : "FAIL", testFrames, testDisconnects, testMaxGapMs);
-        testText.setText("90-second test " + result);
-        testText.setTextColor(passed ? Color.rgb(122, 231, 199) : Color.rgb(255, 128, 128));
-        testButton.setEnabled(receiver.isRunning());
-        logger.log(passed ? "TEST_90S_PASS" : "TEST_90S_FAIL",
-                previousSequence, testFrames, result);
+    private String formatElapsed(long elapsedMs) {
+        long totalSeconds = elapsedMs / 1000;
+        long hours = totalSeconds / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
+        return hours > 0
+                ? String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+                : String.format(Locale.US, "%02d:%02d", minutes, seconds);
     }
 
     private void refreshAddresses() {

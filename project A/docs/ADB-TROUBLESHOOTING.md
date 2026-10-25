@@ -15,7 +15,7 @@ ADB reports Android 9/API 28 and ARMv7. This is direct device evidence, not an i
 Run:
 
 ```powershell
-& ".\project A\scripts\Diagnose-Devices.ps1"
+& ".\project A\scripts\Start-PartA.ps1" -Diagnose
 ```
 
 ### Windows lists only a portable/MTP device; `adb devices` has no Air 2

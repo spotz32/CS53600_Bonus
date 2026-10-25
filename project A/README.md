@@ -30,7 +30,19 @@ phone-receiver app
 
 The browser relay creates an actual glasses → phone → laptop data path. Mirroring the phone with Android Studio is also possible, but it is only a proposed interpretation of the laptop-display requirement and is not required by this implementation.
 
-The baseline intentionally uses no native libraries, cloud services, or external runtime dependencies. INMO's public Air 2 documentation recommends Android's legacy `Camera.open(0)` for the RGB camera, so the sender uses camera ID `0` despite the API being deprecated on general-purpose Android devices. Frames are JPEG encoded with Android platform APIs. This avoids assuming that a particular H.264 encoder works on the customized Air 2 firmware. H.264/WebRTC can be evaluated later as an enhancement; it is not required to establish Part A functionality.
+The baseline intentionally uses no native libraries, cloud services, or external runtime dependencies. INMO's public Air 2 documentation recommends Android's legacy `Camera.open(0)` for the RGB camera, so the sender uses camera ID `0` despite the API being deprecated on general-purpose Android devices. Frames are JPEG encoded with Android platform APIs. This avoids assuming that a particular H.264 encoder works on the customized Air 2 firmware. The sender uses adaptive JPEG quality, resolution, and frame rate instead of MPEG-DASH so the live view does not require multi-second media segments.
+
+## Poor-Wi-Fi handling
+
+The sender measures rolling encode and socket-write time and automatically selects one of these tiers:
+
+| Network tier | Encoded size | JPEG quality | Target FPS |
+|---|---:|---:|---:|
+| GOOD | 640x480 | 70 | 10 |
+| MODERATE | 640x480 | 50 | 6 |
+| POOR | 320x240 | 35 | 3 |
+
+Camera frames are throttled to the selected target instead of accumulating in a queue. If encoding or TCP writes cannot keep up, new preview frames are dropped so old video is not intentionally queued by the app. A five-second send-stall watchdog closes the socket, immediately selects POOR, and reconnects with 1/2/4/8/15-second capped exponential backoff. Sustained healthy samples gradually restore quality. The glasses, phone, laptop page, CSV logs, and Logcat report the current tier, quality, target FPS, send time, and encoded dimensions.
 
 ## Verified development environment
 
@@ -43,7 +55,7 @@ The following was read through ADB on October 25, 2026:
 
 The reported glasses firmware is `IMOS BU_V2/0.065`.
 
-Both applications and Android lint have built successfully on the laptop. The final debug APKs were installed on both devices; logs confirmed that Air 2 camera ID 0 opened at 640x480 and that the phone receiver listened successfully on TCP 5000 and HTTP 8081. End-to-end network streaming, phone playback, browser playback, and the 90-second test remain unverified because the phone was not associated with a Wi-Fi network during the final check. Do not treat a successful build or camera-open event as proof of a successful stream.
+Both applications and Android lint have built successfully on the laptop. Earlier debug APKs were installed on both devices; logs confirmed that Air 2 camera ID 0 opened at 640x480 and that the phone receiver listened successfully on TCP 5000 and HTTP 8081. The adaptive-streaming revision builds and passes lint, but has not yet been installed or exercised on the Air2 because the glasses were absent from ADB during its final check. End-to-end network streaming and continuous playback longer than one minute remain unverified. Do not treat a successful build or camera-open event as proof of a successful stream.
 
 At that check, the Air 2 was `192.168.137.168/24` and the laptop hotspot interface was `192.168.137.1/24`; the phone had no non-loopback IPv4 address. Connect the phone to the same Windows hotspot before attempting the remaining test.
 
@@ -56,7 +68,7 @@ project A/
 ├── glass-sender/       Air 2 camera capture and TCP sender
 ├── phone-receiver/     Phone playback and laptop MJPEG relay
 ├── stream-common/      Shared, versioned frame protocol
-├── scripts/            Windows build, install, diagnostics, and test scripts
+├── scripts/            Single Windows build/deploy/diagnostic launcher
 ├── docs/               Protocol and ADB troubleshooting notes
 ├── gradle/             Gradle wrapper files
 ├── build.gradle.kts
@@ -78,10 +90,10 @@ The apps support Android API 26 and newer. The verified Air 2 is API 28 and the 
 
 ## Build on Windows
 
-From the repository root, the recommended command is:
+Use the single launcher in build-only mode:
 
 ```powershell
-& ".\project A\scripts\Build-PartA.ps1"
+& ".\project A\scripts\Start-PartA.ps1" -BuildOnly
 ```
 
 Or run Gradle directly while accounting for the space in the directory name:
@@ -110,23 +122,15 @@ With the phone and Air 2 connected by USB, run this from any PowerShell location
 & "C:\Users\gmato\Desktop\CS53600\Bonus\project A\scripts\Start-PartA.ps1"
 ```
 
-The launcher checks both ADB devices, restarts ADB once if necessary, waits while you connect the phone to the same Wi-Fi/hotspot as the glasses, discovers the phone address, builds and installs both applications, starts them in the correct order, opens the laptop stream, and checks the logs for a real received frame. It cannot select a protected Wi-Fi network or reconnect a missing USB device without your physical input.
-
-After ordinary streaming works, run the graded 90-second test with:
-
-```powershell
-& "C:\Users\gmato\Desktop\CS53600\Bonus\project A\scripts\Start-PartA.ps1" `
-    -SkipBuild `
-    -Run90SecondTest
-```
+The launcher checks both ADB devices, waits for USB authorization, opens Wi-Fi settings when necessary, prints both Wi-Fi addresses, builds and installs both applications, starts them in the correct order, opens the laptop stream, and checks the logs for a real received frame. It cannot select a protected Wi-Fi network or reconnect a missing USB device without your physical input.
 
 ## Diagnose connected devices
 
 ```powershell
-& ".\project A\scripts\Diagnose-Devices.ps1"
+& ".\project A\scripts\Start-PartA.ps1" -Diagnose
 ```
 
-This reports Windows USB/MTP/ADB interfaces, ADB authorization, Android versions, ABIs, USB configuration, and advertised AVC codec lines. Codec output is diagnostic only; the JPEG baseline does not depend on it.
+This reports Windows USB/MTP/ADB interfaces, ADB authorization, Android versions, ABIs, USB configuration, and the current Wi-Fi IPv4 address for each authorized device.
 
 ## Local-network setup
 
@@ -143,56 +147,32 @@ Home Wi-Fi or a small travel router also works. Campus and enterprise Wi-Fi netw
 
 Windows Firewall may prompt when the laptop opens the phone relay. The HTTP server runs on the phone, so normally no inbound Windows firewall rule is needed. A VPN on the phone or laptop can route local traffic incorrectly; disable it while establishing the baseline.
 
-Keep the phone unlocked with `phone-receiver` in the foreground during the baseline and 90-second test. The app requests that Android keep the screen on, but aggressive vendor background management can freeze networking after the display has already locked. A TCP connection that opens but receives no HTTP response is a useful symptom of this condition; wake/unlock the phone and return to the receiver before changing ports or code.
+Keep the phone unlocked with `phone-receiver` in the foreground during the continuous run. The app requests that Android keep the screen on, but aggressive vendor background management can freeze networking after the display has already locked. A TCP connection that opens but receives no HTTP response is a useful symptom of this condition; wake/unlock the phone and return to the receiver before changing ports or code.
 
-## Install and run manually
+## Launcher options
 
-Build first, then start the phone receiver before the glasses sender.
-
-### 1. Install/start the phone receiver
+The normal command builds, installs, launches, and opens the laptop page:
 
 ```powershell
-& ".\project A\scripts\Install-PartA.ps1" `
-    -Role receiver `
-    -Serial c1a1aa06 `
-    -StreamPort 5000 `
-    -RelayPort 8081
+& ".\project A\scripts\Start-PartA.ps1"
 ```
 
-The receiver starts listening automatically. Read the phone IP shown in its interface.
-
-### 2. Install/start the glasses sender
-
-Replace `192.168.43.1` with the reachable phone IP shown by the receiver:
+Useful variants:
 
 ```powershell
-& ".\project A\scripts\Install-PartA.ps1" `
-    -Role sender `
-    -Serial YM00DEC8P06371 `
-    -PhoneHost 192.168.43.1 `
-    -StreamPort 5000 `
-    -Rotation 0
+# Reuse the existing APKs and start faster
+& ".\project A\scripts\Start-PartA.ps1" -SkipBuild
+
+# Correct a sideways camera image
+& ".\project A\scripts\Start-PartA.ps1" -SkipBuild -Rotation 90
+
+# Start without opening a browser
+& ".\project A\scripts\Start-PartA.ps1" -SkipBuild -NoBrowser
 ```
 
-The script grants camera permission and auto-starts streaming. If the picture orientation is wrong, rerun with `-Rotation 90`, `180`, or `270`.
+The browser page shows the same video, connection state, elapsed time, frame count, dropped frames, stalls, FPS, bitrate, clock delta, and peer that the phone displays. Its machine-readable endpoint is `http://PHONE_IP:8081/status`.
 
-Both apps can also be started manually. The phone has configurable glasses and laptop ports; the glasses has configurable phone IP, port, and rotation plus Start/Stop controls.
-
-### 3. Display the phone relay on the laptop
-
-Open this address in a laptop browser, substituting the phone IP:
-
-```text
-http://192.168.43.1:8081/
-```
-
-Health endpoint:
-
-```powershell
-Invoke-RestMethod -Uri "http://192.168.43.1:8081/health"
-```
-
-If the phone displays video but the laptop cannot open the page, the glass-to-phone path works and the problem is specifically the laptop-to-phone route, client isolation, VPN, or an incorrect phone interface address.
+If the phone displays video but the laptop cannot open the page, the glasses-to-phone path works and the problem is specifically the laptop-to-phone route, client isolation, VPN, or an incorrect phone interface address.
 
 ## Android Studio workflow
 
@@ -203,20 +183,9 @@ Open the `project A` directory itself in Android Studio. Two Android run configu
 
 Running a module installs only that application. Avoid selecting the wrong module/device combination.
 
-## Repeatable 90-second test
+## Continuous-run verification
 
-The phone app includes a **Run 90 s test** button. Start it only after frames are visible. It passes when it receives at least 90 frames, observes no disconnection, and sees no inter-frame gap of two seconds or more during the test.
-
-The automated equivalent is:
-
-```powershell
-& ".\project A\scripts\Run-90SecondTest.ps1" `
-    -GlassesSerial YM00DEC8P06371 `
-    -PhoneSerial c1a1aa06 `
-    -PhoneHost 192.168.43.1
-```
-
-While it runs, keep the laptop browser open at the displayed relay URL. The script checks the relay health endpoint, waits for the in-app test, and stores tagged logcat output under `project A\test-results\`. A script message is not sufficient evidence by itself: confirm the phone UI says `PASS` and visually inspect the browser throughout the run.
+There is no fixed-duration test mode. The elapsed timer starts when streaming connects and continues until streaming stops. For the assignment, keep both the phone and laptop displays visible until the timer passes `01:00`; a run past `01:30` provides a useful margin. Confirm that frames and elapsed time continue increasing without a disconnect, and record the demonstration if evidence is required.
 
 ## Logs and metrics
 
@@ -263,7 +232,7 @@ These are separate layers:
 - **Windows ADB driver:** Windows must bind that interface to an Android ADB driver.
 - **RSA authorization:** only after a transport exists can `adb devices` show `unauthorized` and the glasses display an authorization prompt.
 
-INMO's public Air 2 repository documents a Settings → My Glasses risk-screen/password flow but does not document firmware-specific alternatives. Because the documented touchpad action previously did nothing on `IMOS BU_V2/0.065`, do not repeatedly retry it. Use the diagnostic script and follow [docs/ADB-TROUBLESHOOTING.md](docs/ADB-TROUBLESHOOTING.md). At the time of this implementation, the Air 2 is visible as an authorized ADB device, so deployment can proceed while that state remains.
+INMO's public Air 2 repository documents a Settings → My Glasses risk-screen/password flow but does not document firmware-specific alternatives. Because the documented touchpad action previously did nothing on `IMOS BU_V2/0.065`, do not repeatedly retry it. Run `Start-PartA.ps1 -Diagnose` and follow [docs/ADB-TROUBLESHOOTING.md](docs/ADB-TROUBLESHOOTING.md). At the time of this implementation, the Air 2 is visible as an authorized ADB device, so deployment can proceed while that state remains.
 
 ## Classroom demonstration checklist
 
@@ -271,10 +240,10 @@ INMO's public Air 2 repository documents a Settings → My Glasses risk-screen/p
 - [ ] Air 2 preview visibly active
 - [ ] Glasses sender status says `Streaming`
 - [ ] Phone shows frames and increasing statistics
-- [ ] Laptop browser displays `INMO Air 2 → Android phone → laptop`
+- [ ] Laptop browser displays the same video, state, elapsed timer, and metrics as the phone
 - [ ] Cover/move-glasses proof demonstrates the camera source
 - [ ] Start/Stop controls demonstrated
-- [ ] 90-second test result and saved logs available
+- [ ] Continuous elapsed timer passes `01:00` without disconnection
 - [ ] USB cables/chargers and a fallback local hotspot available
 - [ ] No VPN or client-isolated WLAN interfering
 

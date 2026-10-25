@@ -26,6 +26,9 @@ final class RelayHttpServer implements AutoCloseable {
     private static final byte[] BOUNDARY = "--frame\r\n".getBytes(StandardCharsets.US_ASCII);
 
     private final AtomicReference<LatestFrame> latestFrame = new AtomicReference<>();
+    private final AtomicReference<String> statusJson = new AtomicReference<>(
+            "{\"state\":\"Receiver starting\",\"metrics\":\"Waiting for state\","
+                    + "\"elapsed\":\"00:00\",\"frames\":0}");
     private final AtomicInteger clientCount = new AtomicInteger();
     private final Object frameMonitor = new Object();
     private final ExecutorService executor = Executors.newCachedThreadPool();
@@ -63,6 +66,29 @@ final class RelayHttpServer implements AutoCloseable {
         synchronized (frameMonitor) {
             frameMonitor.notifyAll();
         }
+    }
+
+    void publishStatus(
+            String state,
+            String metrics,
+            String elapsed,
+            long frames,
+            long dropped,
+            long stalls,
+            long disconnects,
+            double fps,
+            double mbps,
+            long clockDeltaMs,
+            String peer
+    ) {
+        statusJson.set(String.format(Locale.US,
+                "{\"running\":%s,\"state\":\"%s\",\"metrics\":\"%s\","
+                        + "\"elapsed\":\"%s\",\"frames\":%d,\"dropped\":%d,"
+                        + "\"stalls\":%d,\"disconnects\":%d,\"fps\":%.1f,"
+                        + "\"mbps\":%.2f,\"clockDeltaMs\":%d,\"peer\":\"%s\"}",
+                running, jsonEscape(state), jsonEscape(metrics), jsonEscape(elapsed),
+                frames, dropped, stalls, disconnects, fps, mbps, clockDeltaMs,
+                jsonEscape(peer)));
     }
 
     int clientCount() {
@@ -108,14 +134,8 @@ final class RelayHttpServer implements AutoCloseable {
             OutputStream output = new BufferedOutputStream(closeableClient.getOutputStream());
             if ("/stream".equals(path)) {
                 streamFrames(output);
-            } else if ("/health".equals(path)) {
-                LatestFrame frame = latestFrame.get();
-                String json = String.format(Locale.US,
-                        "{\"running\":%s,\"latestFrame\":%d,\"clients\":%d}",
-                        running,
-                        frame == null ? -1 : frame.sequence,
-                        clientCount());
-                sendFixed(output, "application/json", json);
+            } else if ("/health".equals(path) || "/status".equals(path)) {
+                sendFixed(output, "application/json", statusJson.get());
             } else {
                 sendFixed(output, "text/html; charset=utf-8", htmlPage());
             }
@@ -177,11 +197,34 @@ final class RelayHttpServer implements AutoCloseable {
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
                 + "<title>CS 536 Smart Glass Stream</title>"
                 + "<style>body{margin:0;background:#0d1420;color:#fff;font-family:sans-serif;"
-                + "text-align:center}h1{font-size:1.2rem}img{max-width:100vw;max-height:85vh;"
-                + "object-fit:contain;background:#000}</style></head><body>"
-                + "<h1>INMO Air 2 → Android phone → laptop</h1>"
+                + "text-align:center}main{max-width:1100px;margin:auto;padding:12px}"
+                + "h1{font-size:1.2rem;margin:4px}.state{color:#7ae7c7;font-size:1rem}"
+                + ".elapsed{font-size:2rem;font-variant-numeric:tabular-nums;margin:8px}"
+                + "img{width:100%;max-height:72vh;object-fit:contain;background:#000}"
+                + ".metrics{color:#d0d7e2;font-family:monospace;white-space:pre-wrap;margin:8px}"
+                + "</style></head><body><main>"
+                + "<h1>INMO Air 2 &rarr; Android phone &rarr; laptop</h1>"
+                + "<div id=\"state\" class=\"state\">Waiting for receiver state</div>"
+                + "<div id=\"elapsed\" class=\"elapsed\">00:00</div>"
                 + "<img src=\"/stream\" alt=\"Waiting for live stream\">"
-                + "</body></html>";
+                + "<div id=\"metrics\" class=\"metrics\">Waiting for metrics</div>"
+                + "<script>async function refresh(){try{const r=await fetch('/status',"
+                + "{cache:'no-store'});const s=await r.json();"
+                + "document.getElementById('state').textContent=s.state;"
+                + "document.getElementById('elapsed').textContent=s.elapsed;"
+                + "document.getElementById('metrics').textContent=s.metrics;"
+                + "}catch(e){document.getElementById('state').textContent='Phone relay unavailable';}}"
+                + "setInterval(refresh,1000);refresh();</script></main></body></html>";
+    }
+
+    private String jsonEscape(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n");
     }
 
     private void writeAscii(OutputStream output, String value) throws IOException {

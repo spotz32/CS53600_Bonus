@@ -102,7 +102,11 @@ final class StreamReceiver implements AutoCloseable {
                         header.captureTimeMs,
                         System.currentTimeMillis(),
                         header.width,
-                        header.height));
+                        header.height,
+                        header.qualityTier,
+                        header.jpegQuality,
+                        header.targetFps,
+                        header.previousSendTimeMs));
             }
         } catch (EOFException eof) {
             reason = "Sender closed the stream";

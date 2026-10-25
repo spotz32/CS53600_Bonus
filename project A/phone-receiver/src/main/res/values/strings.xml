@@ -6,6 +6,5 @@
     <string name="relay_port_hint">Laptop port</string>
     <string name="start_receiver">Start receiver</string>
     <string name="stop_receiver">Stop receiver</string>
-    <string name="run_test">Run 90 s test</string>
 </resources>
 

@@ -49,7 +49,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private static final int CAMERA_ID = 0;
     private static final int TARGET_WIDTH = 640;
     private static final int TARGET_HEIGHT = 480;
-    private static final int JPEG_QUALITY = 65;
+    private static final long SEND_STALL_TIMEOUT_MS = 5_000;
+    private static final long MAX_RECONNECT_DELAY_MS = 15_000;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService connectionExecutor = Executors.newSingleThreadExecutor();
@@ -59,7 +60,11 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private final AtomicLong sentFrames = new AtomicLong();
     private final AtomicLong sentBytes = new AtomicLong();
     private final AtomicLong droppedFrames = new AtomicLong();
+    private final AtomicLong throttledFrames = new AtomicLong();
+    private final AtomicBoolean reconnectScheduled = new AtomicBoolean(false);
     private final Object connectionLock = new Object();
+    private final AdaptiveQualityController qualityController =
+            new AdaptiveQualityController();
 
     private SurfaceView preview;
     private EditText hostInput;
@@ -77,8 +82,16 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private volatile Socket socket;
     private volatile DataOutputStream output;
     private volatile long sessionStartedMs;
+    private volatile long stoppedElapsedMs;
+    private volatile long lastFrameSubmittedMs;
+    private volatile long lastFrameSentMs;
+    private volatile long lastSendTimeMs;
     private volatile int activeRotation;
     private volatile boolean pendingAutoStart;
+    private volatile boolean desiredStreaming;
+    private volatile String activeHost = "";
+    private volatile int activePort;
+    private volatile int reconnectAttempt;
     private SessionLogger logger;
     private SharedPreferences preferences;
 
@@ -157,7 +170,9 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         controls.addView(buttonRow, matchWrap());
 
         statusText = text(getString(R.string.camera_waiting), 15, Color.rgb(122, 231, 199));
-        statsText = text("Frames: 0 | Dropped: 0 | 0.00 Mbps", 13, Color.LTGRAY);
+        statsText = text(
+                "Elapsed: 00:00 | Network: GOOD Q70 10 FPS | Frames: 0 | 0.00 Mbps",
+                13, Color.LTGRAY);
         controls.addView(statusText, matchWrap());
         controls.addView(statsText, matchWrap());
         root.addView(controls, new LinearLayout.LayoutParams(
@@ -290,49 +305,86 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             returnCameraBuffer(source, data);
             return;
         }
+        AdaptiveQualityController.Tier tier = qualityController.tier();
+        long nowMs = SystemClock.elapsedRealtime();
+        if (nowMs - lastFrameSubmittedMs < tier.frameIntervalMs()) {
+            throttledFrames.incrementAndGet();
+            returnCameraBuffer(source, data);
+            return;
+        }
         if (!frameBusy.compareAndSet(false, true)) {
             droppedFrames.incrementAndGet();
             returnCameraBuffer(source, data);
             return;
         }
+        lastFrameSubmittedMs = nowMs;
 
         final long captureTimeMs = System.currentTimeMillis();
         final int width = previewWidth;
         final int height = previewHeight;
         final int rotation = activeRotation;
+        final AdaptiveQualityController.Tier frameTier = tier;
         frameExecutor.execute(() -> {
             try {
                 long encodeStartedMs = SystemClock.elapsedRealtime();
                 byte[] jpeg = JpegEncoder.encode(
-                        data, width, height, JPEG_QUALITY, rotation);
+                        data,
+                        width,
+                        height,
+                        frameTier.jpegQuality,
+                        rotation,
+                        frameTier.scaleDivisor);
+                long encodeTimeMs = SystemClock.elapsedRealtime() - encodeStartedMs;
                 long frameId = sentFrames.get() + 1;
                 DataOutputStream activeOutput = output;
                 if (!streaming || activeOutput == null) {
                     return;
                 }
-                int outputWidth = rotation % 180 == 0 ? width : height;
-                int outputHeight = rotation % 180 == 0 ? height : width;
-                synchronized (connectionLock) {
-                    if (!streaming || output != activeOutput) {
-                        return;
-                    }
-                    StreamProtocol.writeFrame(
-                            activeOutput,
-                            frameId,
-                            captureTimeMs,
-                            outputWidth,
-                            outputHeight,
-                            rotation,
-                            jpeg);
+                int scaledWidth = Math.max(1, width / frameTier.scaleDivisor);
+                int scaledHeight = Math.max(1, height / frameTier.scaleDivisor);
+                int outputWidth = rotation % 180 == 0 ? scaledWidth : scaledHeight;
+                int outputHeight = rotation % 180 == 0 ? scaledHeight : scaledWidth;
+                if (!streaming || output != activeOutput) {
+                    return;
                 }
+                long sendStartedMs = SystemClock.elapsedRealtime();
+                StreamProtocol.writeFrame(
+                        activeOutput,
+                        frameId,
+                        captureTimeMs,
+                        outputWidth,
+                        outputHeight,
+                        rotation,
+                        frameTier.protocolValue(),
+                        frameTier.jpegQuality,
+                        frameTier.targetFps,
+                        (int) Math.min(Integer.MAX_VALUE, lastSendTimeMs),
+                        jpeg);
+                long sendTimeMs = SystemClock.elapsedRealtime() - sendStartedMs;
+                lastSendTimeMs = sendTimeMs;
+                lastFrameSentMs = SystemClock.elapsedRealtime();
                 sentFrames.incrementAndGet();
                 sentBytes.addAndGet(jpeg.length);
+                AdaptiveQualityController.Tier nextTier = qualityController.recordFrame(
+                        sendTimeMs,
+                        encodeTimeMs + sendTimeMs,
+                        lastFrameSentMs);
+                if (nextTier != frameTier) {
+                    logger.log("QUALITY_CHANGED", frameId, jpeg.length,
+                            frameTier.label + "->" + nextTier.label
+                                    + ";send_ms=" + sendTimeMs
+                                    + ";total_ms=" + (encodeTimeMs + sendTimeMs));
+                }
                 logger.log("FRAME_SENT", frameId, jpeg.length,
-                        "encode_ms=" + (SystemClock.elapsedRealtime() - encodeStartedMs)
+                        "encode_ms=" + encodeTimeMs
+                                + ";send_ms=" + sendTimeMs
+                                + ";tier=" + frameTier.label
+                                + ";quality=" + frameTier.jpegQuality
+                                + ";target_fps=" + frameTier.targetFps
                                 + ";size=" + outputWidth + "x" + outputHeight);
             } catch (Exception error) {
                 logger.log("STREAM_ERROR", sentFrames.get(), 0, readable(error));
-                stopStreaming("Stream failed: " + readable(error));
+                handleNetworkFailure("Stream failed: " + readable(error));
             } finally {
                 frameBusy.set(false);
                 returnCameraBuffer(source, data);
@@ -349,7 +401,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     }
 
     private void startStreaming() {
-        if (streaming || camera == null) {
+        if (desiredStreaming || streaming || camera == null) {
             return;
         }
         String host = hostInput.getText().toString().trim();
@@ -364,6 +416,21 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 .putInt("rotation", rotation)
                 .apply();
         activeRotation = rotation;
+        activeHost = host;
+        activePort = port;
+        desiredStreaming = true;
+        reconnectAttempt = 0;
+        reconnectScheduled.set(false);
+        qualityController.reset();
+        sentFrames.set(0);
+        sentBytes.set(0);
+        droppedFrames.set(0);
+        throttledFrames.set(0);
+        lastFrameSubmittedMs = 0;
+        lastSendTimeMs = 0;
+        sessionStartedMs = SystemClock.elapsedRealtime();
+        stoppedElapsedMs = 0;
+        lastFrameSentMs = sessionStartedMs;
 
         int generation = connectionGeneration.incrementAndGet();
         startButton.setEnabled(false);
@@ -379,6 +446,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             candidate.connect(new InetSocketAddress(host, port), 5000);
             candidate.setTcpNoDelay(true);
             candidate.setKeepAlive(true);
+            candidate.setSendBufferSize(64 * 1024);
             DataOutputStream candidateOutput = new DataOutputStream(
                     new BufferedOutputStream(candidate.getOutputStream(), 128 * 1024));
             StreamProtocol.writePreamble(candidateOutput);
@@ -387,16 +455,19 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 return;
             }
             synchronized (connectionLock) {
+                closeQuietly(output);
+                closeQuietly(socket);
                 socket = candidate;
                 output = candidateOutput;
                 streaming = true;
             }
-            sentFrames.set(0);
-            sentBytes.set(0);
-            droppedFrames.set(0);
-            sessionStartedMs = SystemClock.elapsedRealtime();
+            reconnectAttempt = 0;
+            reconnectScheduled.set(false);
+            lastFrameSentMs = SystemClock.elapsedRealtime();
             logger.log("CONNECTED", -1, 0, host + ":" + port);
-            runOnUiThread(() -> statusText.setText("Streaming to " + host + ":" + port));
+            runOnUiThread(() -> statusText.setText(
+                    "Streaming to " + host + ":" + port
+                            + " | Adaptive " + qualityController.tier().label));
         } catch (Exception error) {
             try {
                 candidate.close();
@@ -404,25 +475,22 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             }
             if (generation == connectionGeneration.get()) {
                 logger.log("CONNECT_ERROR", -1, 0, readable(error));
-                runOnUiThread(() -> {
-                    statusText.setText("Connection failed: " + readable(error));
-                    startButton.setEnabled(camera != null);
-                    stopButton.setEnabled(false);
-                });
+                scheduleReconnect("Connection failed: " + readable(error), generation);
             }
         }
     }
 
     private void stopStreaming(String reason) {
+        if (desiredStreaming && sessionStartedMs > 0) {
+            stoppedElapsedMs = Math.max(
+                    0, SystemClock.elapsedRealtime() - sessionStartedMs);
+        }
+        desiredStreaming = false;
         connectionGeneration.incrementAndGet();
+        reconnectScheduled.set(false);
         boolean wasActive = streaming || socket != null;
         streaming = false;
-        synchronized (connectionLock) {
-            closeQuietly(output);
-            closeQuietly(socket);
-            output = null;
-            socket = null;
-        }
+        closeActiveConnection();
         if (wasActive) {
             logger.log("STREAM_STOPPED", sentFrames.get(), sentBytes.get(), reason);
         }
@@ -433,16 +501,91 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         });
     }
 
+    private void handleNetworkFailure(String reason) {
+        if (!desiredStreaming) {
+            return;
+        }
+        streaming = false;
+        qualityController.recordNetworkFailure(SystemClock.elapsedRealtime());
+        closeActiveConnection();
+        int generation = connectionGeneration.get();
+        logger.log("NETWORK_FAILURE", sentFrames.get(), sentBytes.get(), reason);
+        scheduleReconnect(reason, generation);
+    }
+
+    private void scheduleReconnect(String reason, int generation) {
+        if (!desiredStreaming || generation != connectionGeneration.get()) {
+            return;
+        }
+        if (!reconnectScheduled.compareAndSet(false, true)) {
+            return;
+        }
+        int attempt = reconnectAttempt++;
+        long delayMs = Math.min(
+                MAX_RECONNECT_DELAY_MS,
+                1_000L << Math.min(attempt, 4));
+        runOnUiThread(() -> statusText.setText(String.format(Locale.US,
+                "%s | reconnecting in %.1f s (attempt %d)",
+                reason, delayMs / 1000.0, attempt + 1)));
+        logger.log("RECONNECT_SCHEDULED", sentFrames.get(), 0,
+                "attempt=" + (attempt + 1) + ";delay_ms=" + delayMs);
+        mainHandler.postDelayed(() -> {
+            reconnectScheduled.set(false);
+            if (!desiredStreaming || generation != connectionGeneration.get()) {
+                return;
+            }
+            statusText.setText("Reconnecting to " + activeHost + ":" + activePort + "…");
+            connectionExecutor.execute(() -> connect(activeHost, activePort, generation));
+        }, delayMs);
+    }
+
+    private void closeActiveConnection() {
+        synchronized (connectionLock) {
+            closeQuietly(output);
+            closeQuietly(socket);
+            output = null;
+            socket = null;
+        }
+    }
+
     private void updateStats() {
+        long nowMs = SystemClock.elapsedRealtime();
+        if (desiredStreaming
+                && streaming
+                && lastFrameSentMs > 0
+                && nowMs - lastFrameSentMs > SEND_STALL_TIMEOUT_MS) {
+            handleNetworkFailure("No frame sent for 5 seconds");
+        }
         long frames = sentFrames.get();
         long bytes = sentBytes.get();
         long elapsedMs = sessionStartedMs == 0
-                ? 0 : Math.max(1, SystemClock.elapsedRealtime() - sessionStartedMs);
+                ? 0
+                : desiredStreaming
+                ? Math.max(1, nowMs - sessionStartedMs)
+                : stoppedElapsedMs;
         double fps = elapsedMs == 0 ? 0 : frames * 1000.0 / elapsedMs;
         double mbps = elapsedMs == 0 ? 0 : bytes * 8.0 / elapsedMs / 1000.0;
+        AdaptiveQualityController.Tier tier = qualityController.tier();
         statsText.setText(String.format(Locale.US,
-                "Frames: %d | Dropped: %d | %.1f FPS | %.2f Mbps",
-                frames, droppedFrames.get(), fps, mbps));
+                "Elapsed: %s | Network: %s Q%d %d FPS | send %.0f ms"
+                        + " | Frames: %d | Busy drops: %d | Throttled: %d | %.1f FPS | %.2f Mbps",
+                formatElapsed(elapsedMs), tier.label, tier.jpegQuality, tier.targetFps,
+                qualityController.averageSendMs(), frames, droppedFrames.get(),
+                throttledFrames.get(), fps, mbps));
+        if (streaming) {
+            statusText.setText("Streaming to " + activeHost + ":" + activePort
+                    + " | Adaptive " + tier.label);
+        }
+    }
+
+    private String formatElapsed(long elapsedMs) {
+        long totalSeconds = elapsedMs / 1000;
+        long hours = totalSeconds / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
+        return hours > 0
+                ? String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+                : String.format(Locale.US, "%02d:%02d", minutes, seconds);
     }
 
     private int parsePort(String value) {

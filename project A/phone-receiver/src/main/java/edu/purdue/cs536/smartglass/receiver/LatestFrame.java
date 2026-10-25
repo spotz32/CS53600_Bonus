@@ -8,6 +8,10 @@ final class LatestFrame {
     final long receiveTimeMs;
     final int width;
     final int height;
+    final int qualityTier;
+    final int jpegQuality;
+    final int targetFps;
+    final int senderSendTimeMs;
 
     LatestFrame(
             byte[] jpeg,
@@ -15,7 +19,11 @@ final class LatestFrame {
             long captureTimeMs,
             long receiveTimeMs,
             int width,
-            int height
+            int height,
+            int qualityTier,
+            int jpegQuality,
+            int targetFps,
+            int senderSendTimeMs
     ) {
         this.jpeg = jpeg;
         this.sequence = sequence;
@@ -23,6 +31,10 @@ final class LatestFrame {
         this.receiveTimeMs = receiveTimeMs;
         this.width = width;
         this.height = height;
+        this.qualityTier = qualityTier;
+        this.jpegQuality = jpegQuality;
+        this.targetFps = targetFps;
+        this.senderSendTimeMs = senderSendTimeMs;
     }
 }
 

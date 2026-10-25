@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -72,8 +73,11 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private EditText rotationInput;
     private Button startButton;
     private Button stopButton;
+    private Button statsButton;
     private TextView statusText;
     private TextView statsText;
+    private LinearLayout controlsPanel;
+    private View privacyCover;
 
     private Camera camera;
     private int previewWidth;
@@ -124,10 +128,25 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
         preview = new SurfaceView(this);
         preview.setKeepScreenOn(true);
-        root.addView(preview, new LinearLayout.LayoutParams(
+        FrameLayout previewContainer = new FrameLayout(this);
+        previewContainer.addView(preview, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        privacyCover = new View(this);
+        privacyCover.setBackgroundColor(Color.BLACK);
+        privacyCover.setContentDescription("Livestream hidden. Tap to restore the view.");
+        privacyCover.setVisibility(View.GONE);
+        privacyCover.setOnClickListener(view -> restoreView());
+        previewContainer.addView(privacyCover, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        root.addView(previewContainer, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         LinearLayout controls = new LinearLayout(this);
+        controlsPanel = controls;
         controls.setOrientation(LinearLayout.VERTICAL);
         controls.setPadding(dp(12), dp(8), dp(12), dp(8));
 
@@ -138,7 +157,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         LinearLayout addressRow = new LinearLayout(this);
         addressRow.setOrientation(LinearLayout.HORIZONTAL);
         hostInput = input(
-                preferences.getString("host", "192.168.43.1"),
+                preferences.getString("host", ""),
                 getString(R.string.phone_host_hint));
         portInput = input(
                 Integer.toString(preferences.getInt("port", 5000)),
@@ -170,15 +189,52 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         controls.addView(buttonRow, matchWrap());
 
         statusText = text(getString(R.string.camera_waiting), 15, Color.rgb(122, 231, 199));
+        statsButton = new Button(this);
+        statsButton.setText("Show stats");
+        Button minimizeButton = new Button(this);
+        minimizeButton.setText("Hide entire view");
+        minimizeButton.setOnClickListener(view -> minimizeView());
         statsText = text(
                 "Elapsed: 00:00 | Network: GOOD Q70 10 FPS | Frames: 0 | 0.00 Mbps",
                 13, Color.LTGRAY);
+        statsText.setVisibility(View.GONE);
+        statsButton.setOnClickListener(view -> toggleStats());
         controls.addView(statusText, matchWrap());
+        LinearLayout viewButtons = new LinearLayout(this);
+        viewButtons.setOrientation(LinearLayout.HORIZONTAL);
+        viewButtons.addView(statsButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        viewButtons.addView(minimizeButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        controls.addView(viewButtons, matchWrap());
         controls.addView(statsText, matchWrap());
         root.addView(controls, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         setContentView(root);
+    }
+
+    private void toggleStats() {
+        boolean show = statsText.getVisibility() != View.VISIBLE;
+        statsText.setVisibility(show ? View.VISIBLE : View.GONE);
+        statsButton.setText(show ? "Hide stats" : "Show stats");
+    }
+
+    private void minimizeView() {
+        controlsPanel.setVisibility(View.GONE);
+        privacyCover.setVisibility(View.VISIBLE);
+        privacyCover.bringToFront();
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+
+    private void restoreView() {
+        privacyCover.setVisibility(View.GONE);
+        controlsPanel.setVisibility(View.VISIBLE);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
     private void applyIntentConfiguration(Intent intent) {
@@ -405,9 +461,19 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             return;
         }
         String host = hostInput.getText().toString().trim();
+        if (host.isEmpty()) {
+            host = preferences.getString("host", "").trim();
+            if (!host.isEmpty()) {
+                hostInput.setText(host);
+            }
+        }
         int port = parsePort(portInput.getText().toString());
         int rotation = parseRotation(true);
-        if (host.isEmpty() || port < 1 || rotation < 0) {
+        if (host.isEmpty()) {
+            showError("Enter the phone IP address. The last successful value is reused by default.");
+            return;
+        }
+        if (port < 1 || rotation < 0) {
             return;
         }
         preferences.edit()
@@ -437,7 +503,9 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         stopButton.setEnabled(true);
         statusText.setText("Connecting to " + host + ":" + port + "…");
         logger.log("CONNECTING", -1, 0, host + ":" + port);
-        connectionExecutor.execute(() -> connect(host, port, generation));
+        final String targetHost = host;
+        final int targetPort = port;
+        connectionExecutor.execute(() -> connect(targetHost, targetPort, generation));
     }
 
     private void connect(String host, int port, int generation) {

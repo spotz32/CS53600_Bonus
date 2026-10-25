@@ -2,6 +2,8 @@
 param(
     [string]$GlassesSerial = 'YM00DEC8P06371',
     [string]$PhoneSerial = 'c1a1aa06',
+    [string]$PhoneIp,
+    [string]$GlassesIp,
     [int]$StreamPort = 5000,
     [int]$RelayPort = 8081,
     [ValidateSet(0, 90, 180, 270)]
@@ -52,6 +54,20 @@ function Get-WlanIpv4 {
         return $match.Groups[1].Value
     }
     return $null
+}
+
+function Test-Ipv4Address {
+    param([Parameter(Mandatory)][string]$Address)
+
+    if ($Address -notmatch '^\d{1,3}(?:\.\d{1,3}){3}$') {
+        return $false
+    }
+    foreach ($octet in $Address.Split('.')) {
+        if ([int]$octet -gt 255) {
+            return $false
+        }
+    }
+    return $Address -ne '0.0.0.0' -and $Address -ne '255.255.255.255'
 }
 
 function Wait-ForAuthorization {
@@ -193,8 +209,19 @@ if ($states.phone -ne 'device' -or $states.glasses -ne 'device') {
 }
 Write-Host 'Both devices are authorized.' -ForegroundColor Green
 
-$phoneIp = Get-WlanIpv4 -Serial $PhoneSerial
-if (-not $phoneIp) {
+$detectedPhoneIp = Get-WlanIpv4 -Serial $PhoneSerial
+if ($PhoneIp) {
+    $PhoneIp = $PhoneIp.Trim()
+    if (-not (Test-Ipv4Address -Address $PhoneIp)) {
+        throw "Invalid -PhoneIp value: $PhoneIp"
+    }
+    if ($detectedPhoneIp -and $PhoneIp -ne $detectedPhoneIp) {
+        Write-Warning "Entered phone IP $PhoneIp differs from detected Wi-Fi IP $detectedPhoneIp. Using the entered value."
+    }
+} else {
+    $PhoneIp = $detectedPhoneIp
+}
+if (-not $PhoneIp) {
     Write-Warning 'The phone has no Wi-Fi IPv4 address.'
     Write-Host 'Connect the phone to the SAME Wi-Fi/hotspot as the Air2.' -ForegroundColor Yellow
     & $adb -s $PhoneSerial shell svc wifi enable | Out-Null
@@ -202,22 +229,33 @@ if (-not $phoneIp) {
     & $adb -s $PhoneSerial shell wm dismiss-keyguard | Out-Null
     & $adb -s $PhoneSerial shell am start -a android.settings.WIFI_SETTINGS | Out-Host
     $deadline = (Get-Date).AddSeconds($WaitSeconds)
-    while (-not $phoneIp -and (Get-Date) -lt $deadline) {
+    while (-not $PhoneIp -and (Get-Date) -lt $deadline) {
         Start-Sleep -Seconds 3
-        $phoneIp = Get-WlanIpv4 -Serial $PhoneSerial
+        $PhoneIp = Get-WlanIpv4 -Serial $PhoneSerial
     }
 }
-if (-not $phoneIp) {
+if (-not $PhoneIp) {
     throw "The phone did not obtain a Wi-Fi address within $WaitSeconds seconds."
 }
 
-$glassesIp = Get-WlanIpv4 -Serial $GlassesSerial
+$detectedGlassesIp = Get-WlanIpv4 -Serial $GlassesSerial
+if ($GlassesIp) {
+    $GlassesIp = $GlassesIp.Trim()
+    if (-not (Test-Ipv4Address -Address $GlassesIp)) {
+        throw "Invalid -GlassesIp value: $GlassesIp"
+    }
+    if ($detectedGlassesIp -and $GlassesIp -ne $detectedGlassesIp) {
+        Write-Warning "Entered glasses IP $GlassesIp differs from detected Wi-Fi IP $detectedGlassesIp. Using the entered value for display/verification."
+    }
+} else {
+    $GlassesIp = $detectedGlassesIp
+}
 Write-Host '=== Wi-Fi connection information ===' -ForegroundColor Cyan
-Write-Host "Phone:   $phoneIp"
-Write-Host "Glasses: $(if ($glassesIp) { $glassesIp } else { 'not connected' })"
-Write-Host "Stream:  Air2 -> ${phoneIp}:$StreamPort"
-Write-Host "Laptop:  http://${phoneIp}:$RelayPort/"
-if (-not $glassesIp) {
+Write-Host "Phone:   $PhoneIp"
+Write-Host "Glasses: $(if ($GlassesIp) { $GlassesIp } else { 'not connected' })"
+Write-Host "Stream:  Air2 -> ${PhoneIp}:$StreamPort"
+Write-Host "Laptop:  http://${PhoneIp}:$RelayPort/"
+if (-not $GlassesIp) {
     throw 'The Air2 has no Wi-Fi address. Connect it to the same network as the phone and rerun.'
 }
 
@@ -246,12 +284,12 @@ Install-Apk -Serial $GlassesSerial -Apk $senderApk
 & $adb -s $GlassesSerial shell pm grant $senderPackage android.permission.CAMERA 2>$null
 & $adb -s $GlassesSerial shell am force-stop $senderPackage
 & $adb -s $GlassesSerial shell am start -n "$senderPackage/.MainActivity" `
-    --es host $phoneIp --ei port $StreamPort --ei rotation $Rotation --ez auto_start true
+    --es host $PhoneIp --ei port $StreamPort --ei rotation $Rotation --ez auto_start true
 if ($LASTEXITCODE -ne 0) {
     throw 'Could not launch the Air2 sender.'
 }
 
-$relayUrl = "http://${phoneIp}:$RelayPort/"
+$relayUrl = "http://${PhoneIp}:$RelayPort/"
 if (-not $NoBrowser) {
     Start-Sleep -Seconds 2
     Start-Process $relayUrl

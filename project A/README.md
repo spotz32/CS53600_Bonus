@@ -168,9 +168,22 @@ Useful variants:
 
 # Start without opening a browser
 & ".\project A\scripts\Start-PartA.ps1" -SkipBuild -NoBrowser
+
+# Supply both Wi-Fi addresses when starting instead of using auto-detection
+& ".\project A\scripts\Start-PartA.ps1" `
+    -PhoneIp 192.168.137.120 `
+    -GlassesIp 192.168.137.168
 ```
 
+`-PhoneIp` and `-GlassesIp` are optional. If omitted, the launcher detects the same devices' current `wlan0` addresses and uses those as the defaults. An entered phone address controls the Air2 destination and laptop URL. The glasses address is displayed and checked against ADB detection; the local glasses interface itself is assigned by Wi-Fi, not by the application. The Air2 phone-host field is editable and remembers the last entered address, with no fixed IP embedded in the app.
+
 The browser page shows the same video, connection state, elapsed time, frame count, dropped frames, stalls, FPS, bitrate, clock delta, and peer that the phone displays. Its machine-readable endpoint is `http://PHONE_IP:8081/status`.
+
+Detailed statistics are hidden by default on both the Air2 and phone. Press **Show stats** to reveal them and **Hide stats** to collapse them again. The laptop page continues showing state and metrics for classroom monitoring.
+
+On the phone, the receiver and laptop-relay setup automatically collapses when the glasses make their first connection, giving the video more screen space. Press **Show receiver & relay** to reopen the addresses, ports, and start/stop controls, or **Hide receiver & relay** to collapse them again. Connection status and the separate statistics control remain available.
+
+On the Air2, press **Hide entire view** to replace the camera preview and all controls with a completely black screen. Camera capture and streaming continue underneath the privacy cover, so the phone and laptop still receive video even though the wearer cannot see it. Tap anywhere on the black glasses screen to restore the preview and controls; this does not stop the stream.
 
 If the phone displays video but the laptop cannot open the page, the glasses-to-phone path works and the problem is specifically the laptop-to-phone route, client isolation, VPN, or an incorrect phone interface address.
 

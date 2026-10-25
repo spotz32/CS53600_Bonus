@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -53,9 +54,14 @@ public final class MainActivity extends Activity
     private EditText relayPortInput;
     private Button startButton;
     private Button stopButton;
+    private Button statsButton;
+    private Button setupButton;
+    private LinearLayout setupPanel;
     private TextView addressText;
     private TextView statusText;
     private TextView statsText;
+    private boolean setupCollapsed;
+    private boolean autoCollapsedForConnection;
 
     private StreamReceiver receiver;
     private RelayHttpServer relay;
@@ -118,13 +124,22 @@ public final class MainActivity extends Activity
         controls.setOrientation(LinearLayout.VERTICAL);
         controls.setPadding(dp(12), dp(8), dp(12), dp(8));
 
+        setupButton = new Button(this);
+        setupButton.setText("Hide receiver & relay");
+        setupButton.setOnClickListener(view -> setSetupCollapsed(!setupCollapsed));
+        controls.addView(setupButton, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(42)));
+
+        setupPanel = new LinearLayout(this);
+        setupPanel.setOrientation(LinearLayout.VERTICAL);
+
         TextView title = text(getString(R.string.receiver_title), 20, Color.WHITE);
         title.setGravity(Gravity.CENTER);
-        controls.addView(title, matchWrap());
+        setupPanel.addView(title, matchWrap());
 
         addressText = text("Detecting local addresses…", 13, Color.LTGRAY);
         addressText.setTextIsSelectable(true);
-        controls.addView(addressText, matchWrap());
+        setupPanel.addView(addressText, matchWrap());
 
         LinearLayout portRow = new LinearLayout(this);
         portRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -138,7 +153,7 @@ public final class MainActivity extends Activity
         relayPortInput.setInputType(InputType.TYPE_CLASS_NUMBER);
         portRow.addView(streamPortInput, new LinearLayout.LayoutParams(0, dp(48), 1f));
         portRow.addView(relayPortInput, new LinearLayout.LayoutParams(0, dp(48), 1f));
-        controls.addView(portRow, matchWrap());
+        setupPanel.addView(portRow, matchWrap());
 
         LinearLayout buttonRow = new LinearLayout(this);
         buttonRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -151,18 +166,37 @@ public final class MainActivity extends Activity
         stopButton.setOnClickListener(view -> stopServices("Stopped by user"));
         buttonRow.addView(startButton, new LinearLayout.LayoutParams(0, dp(48), 1f));
         buttonRow.addView(stopButton, new LinearLayout.LayoutParams(0, dp(48), 1f));
-        controls.addView(buttonRow, matchWrap());
+        setupPanel.addView(buttonRow, matchWrap());
+        controls.addView(setupPanel, matchWrap());
 
         statusText = text("Receiver stopped", 15, Color.rgb(122, 231, 199));
+        statsButton = new Button(this);
+        statsButton.setText("Show stats");
         statsText = text("Elapsed: 00:00 | Frames: 0 | 0.0 FPS | 0.00 Mbps",
                 13, Color.LTGRAY);
+        statsText.setVisibility(View.GONE);
+        statsButton.setOnClickListener(view -> toggleStats());
         controls.addView(statusText, matchWrap());
+        controls.addView(statsButton, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(42)));
         controls.addView(statsText, matchWrap());
 
         root.addView(controls, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         setContentView(root);
+    }
+
+    private void toggleStats() {
+        boolean show = statsText.getVisibility() != View.VISIBLE;
+        statsText.setVisibility(show ? View.VISIBLE : View.GONE);
+        statsButton.setText(show ? "Hide stats" : "Show stats");
+    }
+
+    private void setSetupCollapsed(boolean collapsed) {
+        setupCollapsed = collapsed;
+        setupPanel.setVisibility(collapsed ? View.GONE : View.VISIBLE);
+        setupButton.setText(collapsed ? "Show receiver & relay" : "Hide receiver & relay");
     }
 
     private void applyIntentConfiguration(Intent intent) {
@@ -234,6 +268,7 @@ public final class MainActivity extends Activity
         droppedFrames.set(0);
         stalls.set(0);
         disconnects.set(0);
+        autoCollapsedForConnection = false;
         previousSequence = -1;
         lastFrameElapsedMs = 0;
         lastClockDeltaMs = 0;
@@ -254,7 +289,13 @@ public final class MainActivity extends Activity
     public void onConnected(String connectedPeer) {
         peer = connectedPeer;
         logger.log("GLASSES_CONNECTED", -1, 0, connectedPeer);
-        runOnUiThread(() -> statusText.setText("Glasses connected: " + connectedPeer));
+        runOnUiThread(() -> {
+            statusText.setText("Glasses connected: " + connectedPeer);
+            if (!autoCollapsedForConnection) {
+                autoCollapsedForConnection = true;
+                setSetupCollapsed(true);
+            }
+        });
     }
 
     @Override

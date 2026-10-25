@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CS 536 Smart Glass</string>
+    <string name="hello_title">Hello World!</string>
+    <string name="hello_status">Part A app is running</string>
+    <string name="device_format">Running on: %1$s</string>
+    <string name="input_test_ready">Press to test input</string>
+    <string name="input_test_success">Input works!</string>
+    <string name="input_status_success">Part A app and device input are working</string>
+</resources>
+

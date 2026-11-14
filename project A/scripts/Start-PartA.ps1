@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$GlassesSerial = 'YM00DEC8P06371',
-    [string]$PhoneSerial = 'c1a1aa06',
+    [string]$GlassesSerial,
+    [string]$PhoneSerial,
     [string]$PhoneIp,
     [string]$GlassesIp,
     [int]$StreamPort = 5000,
@@ -70,45 +70,88 @@ function Test-Ipv4Address {
     return $Address -ne '0.0.0.0' -and $Address -ne '255.255.255.255'
 }
 
-function Wait-ForAuthorization {
-    $deadline = (Get-Date).AddSeconds($WaitSeconds)
-    $noticeShown = $false
-    while ((Get-Date) -lt $deadline) {
-        $unauthorized = @(@($PhoneSerial, $GlassesSerial) | Where-Object {
-            (Get-DeviceState -Serial $_) -eq 'unauthorized'
-        })
-        if ($unauthorized.Count -eq 0) {
-            return
+function Get-AdbDevices {
+    $lines = & $adb devices -l
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Could not list ADB devices.'
+    }
+    foreach ($line in $lines) {
+        if ($line -notmatch '^(\S+)\s+(device|offline|unauthorized|no permissions)\b(.*)$') {
+            continue
         }
-        if (-not $noticeShown) {
-            Write-Host "Unlock and accept 'Allow USB debugging?' on: $($unauthorized -join ', ')" -ForegroundColor Yellow
-            Write-Host "Waiting up to $WaitSeconds seconds..." -ForegroundColor Yellow
-            $noticeShown = $true
+        $serial = $Matches[1]
+        $state = $Matches[2]
+        $details = $Matches[3]
+        [pscustomobject]@{
+            Serial = $serial
+            State = $state
+            Details = $details.Trim()
+            IsGlasses = $details -match '(?i)(air[_-]?2|ima02|inmo)'
+            IsEmulator = $serial -like 'emulator-*' -or $details -match '(?i)(sdk_gphone|sdk_phone|model:sdk_)'
         }
-        Start-Sleep -Seconds 2
     }
 }
 
-function Wait-ForDevicesReady {
+function Resolve-DeviceSelection {
+    param(
+        [AllowEmptyCollection()][object[]]$Devices,
+        [string]$RequestedGlasses,
+        [string]$RequestedPhone
+    )
+
+    if ($RequestedGlasses -and $RequestedGlasses -eq $RequestedPhone) {
+        throw 'Glasses and phone must use different serial numbers.'
+    }
+    $glasses = $RequestedGlasses
+    $phone = $RequestedPhone
+    if (-not $glasses) {
+        $candidates = @($Devices | Where-Object {
+            $_.State -eq 'device' -and $_.IsGlasses -and -not $_.IsEmulator -and $_.Serial -ne $phone
+        })
+        if ($candidates.Count -gt 1) {
+            throw "Multiple Air2 devices detected: $($candidates.Serial -join ', '). Specify -GlassesSerial."
+        }
+        if ($candidates.Count -eq 1) { $glasses = $candidates[0].Serial }
+    }
+    if (-not $phone) {
+        $candidates = @($Devices | Where-Object {
+            $_.State -eq 'device' -and -not $_.IsGlasses -and -not $_.IsEmulator -and $_.Serial -ne $glasses
+        })
+        if ($candidates.Count -gt 1) {
+            throw "Multiple phone candidates detected: $($candidates.Serial -join ', '). Specify -PhoneSerial."
+        }
+        if ($candidates.Count -eq 1) { $phone = $candidates[0].Serial }
+    }
+    $glassesReady = @($Devices | Where-Object { $_.Serial -eq $glasses -and $_.State -eq 'device' }).Count -eq 1
+    $phoneReady = @($Devices | Where-Object { $_.Serial -eq $phone -and $_.State -eq 'device' }).Count -eq 1
+    [pscustomobject]@{
+        GlassesSerial = $glasses
+        PhoneSerial = $phone
+        Ready = $glassesReady -and $phoneReady
+    }
+}
+
+function Wait-ForDeviceSelection {
     $deadline = (Get-Date).AddSeconds($WaitSeconds)
     $lastSummary = ''
     while ((Get-Date) -lt $deadline) {
-        $phoneState = Get-DeviceState -Serial $PhoneSerial
-        $glassesState = Get-DeviceState -Serial $GlassesSerial
-        if ($phoneState -eq 'device' -and $glassesState -eq 'device') {
-            return $true
+        $devices = @(Get-AdbDevices)
+        $selection = Resolve-DeviceSelection -Devices $devices -RequestedGlasses $GlassesSerial -RequestedPhone $PhoneSerial
+        if ($selection.Ready) {
+            return $selection
         }
-        $summary = "Phone=$phoneState; glasses=$glassesState"
+        $summary = ($devices | ForEach-Object { "$($_.Serial)=$($_.State)" }) -join '; '
+        if (-not $summary) { $summary = 'no ADB devices detected' }
         if ($summary -ne $lastSummary) {
             Write-Host "Waiting for devices: $summary" -ForegroundColor Yellow
-            if ($phoneState -eq 'unauthorized' -or $glassesState -eq 'unauthorized') {
+            if ($devices.State -contains 'unauthorized') {
                 Write-Host "Unlock the unauthorized device and accept 'Allow USB debugging?'." -ForegroundColor Yellow
             }
             $lastSummary = $summary
         }
         Start-Sleep -Seconds 2
     }
-    return $false
+    throw "Could not identify two authorized devices within $WaitSeconds seconds. Connect the Air2 and phone, enable USB debugging, and accept authorization. Use -GlassesSerial and -PhoneSerial for unrecognized models, or -Diagnose for details."
 }
 
 function Show-Diagnostics {
@@ -123,7 +166,8 @@ function Show-Diagnostics {
 
     Write-Host '=== ADB transports ===' -ForegroundColor Cyan
     & $adb devices -l
-    foreach ($serial in @($GlassesSerial, $PhoneSerial)) {
+    $diagnosticSerials = @($GlassesSerial, $PhoneSerial) + @((Get-AdbDevices).Serial)
+    foreach ($serial in @($diagnosticSerials | Where-Object { $_ } | Select-Object -Unique)) {
         $state = Get-DeviceState -Serial $serial
         Write-Host "=== $serial ($state) ===" -ForegroundColor Cyan
         if ($state -ne 'device') {
@@ -189,24 +233,11 @@ if ($Diagnose) {
 
 Write-Host 'Checking ADB devices...' -ForegroundColor Cyan
 & $adb start-server | Out-Host
-Wait-ForAuthorization
-
-$states = @{
-    phone = Get-DeviceState -Serial $PhoneSerial
-    glasses = Get-DeviceState -Serial $GlassesSerial
-}
-if ($states.phone -ne 'device' -or $states.glasses -ne 'device') {
-    Write-Warning 'A required device is missing or unavailable. Restarting ADB once.'
-    & $adb kill-server | Out-Null
-    & $adb start-server | Out-Host
-    [void](Wait-ForDevicesReady)
-    $states.phone = Get-DeviceState -Serial $PhoneSerial
-    $states.glasses = Get-DeviceState -Serial $GlassesSerial
-}
-if ($states.phone -ne 'device' -or $states.glasses -ne 'device') {
-    & $adb devices -l | Out-Host
-    throw "Both devices must say 'device'. Phone=$($states.phone); glasses=$($states.glasses). Run this script with -Diagnose for details."
-}
+$selection = Wait-ForDeviceSelection
+$GlassesSerial = $selection.GlassesSerial
+$PhoneSerial = $selection.PhoneSerial
+Write-Host "Selected glasses: $GlassesSerial" -ForegroundColor Cyan
+Write-Host "Selected phone:   $PhoneSerial" -ForegroundColor Cyan
 Write-Host 'Both devices are authorized.' -ForegroundColor Green
 
 $detectedPhoneIp = Get-WlanIpv4 -Serial $PhoneSerial

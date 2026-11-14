@@ -122,7 +122,15 @@ With the phone and Air 2 connected by USB, run this from any PowerShell location
 & "C:\Users\gmato\Desktop\CS53600\Bonus\project A\scripts\Start-PartA.ps1"
 ```
 
-The launcher checks both ADB devices, waits for USB authorization, opens Wi-Fi settings when necessary, prints both Wi-Fi addresses, builds and installs both applications, starts them in the correct order, opens the laptop stream, and checks the logs for a real received frame. It cannot select a protected Wi-Fi network or reconnect a missing USB device without your physical input.
+The launcher discovers serial numbers from `adb devices -l` each time it runs. It identifies the Air 2 by its model/product/device metadata (`Air2`, `ima02`, or `INMO`) and selects the single remaining authorized physical Android device as the phone. Emulators are excluded from automatic selection. It waits for missing devices and USB authorization, opens Wi-Fi settings when necessary, prints both selected serials and Wi-Fi addresses, builds and installs both applications, starts them in the correct order, opens the laptop stream, and checks the logs for a real received frame. It cannot select a protected Wi-Fi network or reconnect a missing USB device without your physical input.
+
+If several glasses or phones are connected, the launcher stops with a list of candidates instead of guessing. Select the intended devices explicitly when needed (also supported for unrecognized glasses models):
+
+```powershell
+& ".\project A\scripts\Start-PartA.ps1" -GlassesSerial "YOUR_GLASSES_SERIAL" -PhoneSerial "YOUR_PHONE_SERIAL"
+```
+
+Either serial override may be used on its own; the other device is still discovered automatically. The serials in the historical environment table above are examples, not launcher defaults. Device discovery leaves the ADB server running so existing mirroring sessions can continue.
 
 ## Diagnose connected devices
 

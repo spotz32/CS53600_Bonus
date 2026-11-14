@@ -46,7 +46,7 @@ public final class MainActivity extends Activity
     private final AtomicLong droppedFrames = new AtomicLong();
     private final AtomicLong stalls = new AtomicLong();
     private final AtomicLong disconnects = new AtomicLong();
-    private final AtomicReference<Bitmap> pendingBitmap = new AtomicReference<>();
+    private final AtomicReference<DecodedFrame> pendingFrame = new AtomicReference<>();
     private final AtomicBoolean renderPosted = new AtomicBoolean(false);
 
     private ImageView videoView;
@@ -68,6 +68,29 @@ public final class MainActivity extends Activity
     private SessionLogger logger;
     private SharedPreferences preferences;
     private Bitmap displayedBitmap;
+
+    /** Associates UI rendering with the network frame that produced the bitmap. */
+    private static final class DecodedFrame {
+        final Bitmap bitmap;
+        final long sequence;
+        final int jpegBytes;
+        final long receiveTimeMs;
+        final long decodedElapsedMs;
+
+        DecodedFrame(
+                Bitmap bitmap,
+                long sequence,
+                int jpegBytes,
+                long receiveTimeMs,
+                long decodedElapsedMs
+        ) {
+            this.bitmap = bitmap;
+            this.sequence = sequence;
+            this.jpegBytes = jpegBytes;
+            this.receiveTimeMs = receiveTimeMs;
+            this.decodedElapsedMs = decodedElapsedMs;
+        }
+    }
     private volatile long serviceStartedMs;
     private volatile long lastFrameElapsedMs;
     private volatile long previousSequence = -1;
@@ -336,21 +359,30 @@ public final class MainActivity extends Activity
             runOnUiThread(() -> statusText.setText(
                     "Glasses connected: " + peer + " | Adaptive " + adaptiveTier));
         }
-        queueFrameForDisplay(frame.jpeg);
+        queueFrameForDisplay(frame);
 
     }
 
-    private void queueFrameForDisplay(byte[] jpeg) {
+    private void queueFrameForDisplay(LatestFrame frame) {
+        long decodeStartedMs = SystemClock.elapsedRealtime();
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inPreferredConfig = Bitmap.Config.RGB_565;
-        Bitmap bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, options);
+        Bitmap bitmap = BitmapFactory.decodeByteArray(
+                frame.jpeg, 0, frame.jpeg.length, options);
         if (bitmap == null) {
-            logger.log("DECODE_ERROR", previousSequence, jpeg.length, "BitmapFactory returned null");
+            logger.log("DECODE_ERROR", frame.sequence, frame.jpeg.length,
+                    "BitmapFactory returned null");
             return;
         }
-        Bitmap replaced = pendingBitmap.getAndSet(bitmap);
-        if (replaced != null && replaced != displayedBitmap) {
-            replaced.recycle();
+        long decodedElapsedMs = SystemClock.elapsedRealtime();
+        logger.log("FRAME_DECODED", frame.sequence, frame.jpeg.length,
+                "decode_ms=" + (decodedElapsedMs - decodeStartedMs));
+        DecodedFrame decoded = new DecodedFrame(
+                bitmap, frame.sequence, frame.jpeg.length,
+                frame.receiveTimeMs, decodedElapsedMs);
+        DecodedFrame replaced = pendingFrame.getAndSet(decoded);
+        if (replaced != null && replaced.bitmap != displayedBitmap) {
+            replaced.bitmap.recycle();
         }
         if (renderPosted.compareAndSet(false, true)) {
             runOnUiThread(this::renderLatestFrame);
@@ -358,17 +390,23 @@ public final class MainActivity extends Activity
     }
 
     private void renderLatestFrame() {
-        Bitmap next = pendingBitmap.getAndSet(null);
+        DecodedFrame frame = pendingFrame.getAndSet(null);
+        Bitmap next = frame == null ? null : frame.bitmap;
         if (next != null) {
             Bitmap previous = displayedBitmap;
             displayedBitmap = next;
             videoView.setImageBitmap(next);
+            logger.log("FRAME_DISPLAYED", frame.sequence, frame.jpegBytes,
+                    "receive_to_display_ms="
+                            + Math.max(0, System.currentTimeMillis() - frame.receiveTimeMs)
+                            + ";decode_to_display_ms="
+                            + Math.max(0, SystemClock.elapsedRealtime() - frame.decodedElapsedMs));
             if (previous != null && previous != next && !previous.isRecycled()) {
                 previous.recycle();
             }
         }
         renderPosted.set(false);
-        if (pendingBitmap.get() != null && renderPosted.compareAndSet(false, true)) {
+        if (pendingFrame.get() != null && renderPosted.compareAndSet(false, true)) {
             runOnUiThread(this::renderLatestFrame);
         }
     }
@@ -514,9 +552,9 @@ public final class MainActivity extends Activity
         mainHandler.removeCallbacksAndMessages(null);
         receiver.close();
         relay.close();
-        Bitmap pending = pendingBitmap.getAndSet(null);
-        if (pending != null && !pending.isRecycled()) {
-            pending.recycle();
+        DecodedFrame pending = pendingFrame.getAndSet(null);
+        if (pending != null && !pending.bitmap.isRecycled()) {
+            pending.bitmap.recycle();
         }
         if (displayedBitmap != null && !displayedBitmap.isRecycled()) {
             displayedBitmap.recycle();

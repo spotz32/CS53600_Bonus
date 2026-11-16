@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CS 536 Phone Receiver</string>
+    <string name="receiver_title">Phone receiver and laptop relay</string>
+    <string name="stream_port_hint">Glasses port</string>
+    <string name="relay_port_hint">Laptop port</string>
+    <string name="start_receiver">Start receiver</string>
+    <string name="stop_receiver">Stop receiver</string>
+</resources>
+

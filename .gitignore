@@ -1,0 +1,35 @@
+# Editor / IDE state
+.metals/
+.vscode/
+.idea/
+.bsp/
+*.iml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Android / Gradle build output
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+# Generated gesture model export (~100 MB); rebuild with
+# project B/scripts/export_android.py
+**/src/main/assets/gesture_forest.bin
+project B/reports/generated/android-parity.bin
+
+# Raw field captures stay local (see data/README.md)
+data/*
+!data/.gitignore
+!data/README.md
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

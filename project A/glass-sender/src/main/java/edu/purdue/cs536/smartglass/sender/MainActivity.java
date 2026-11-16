@@ -15,6 +15,8 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
@@ -27,12 +29,19 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import edu.purdue.cs536.smartglass.protocol.StreamProtocol;
+import edu.purdue.cs536.smartglass.protocol.TapSequence;
+import org.json.JSONObject;
 
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -98,6 +107,20 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private volatile int reconnectAttempt;
     private SessionLogger logger;
     private SharedPreferences preferences;
+    private int recognitionRelayPort = 8081;
+    private final ExecutorService recognitionExecutor = Executors.newSingleThreadExecutor();
+    private final AtomicBoolean recognitionRequestBusy = new AtomicBoolean();
+    private final TapSequence keyTaps = new TapSequence();
+    private final TapSequence screenTaps = new TapSequence();
+    private float touchStartX;
+    private float touchStartY;
+    private boolean touchMoved;
+    private final List<KeyEvent> pendingTapKeys = new ArrayList<>();
+    private final Runnable flushTapKeys = () -> {
+        List<KeyEvent> events = new ArrayList<>(pendingTapKeys);
+        pendingTapKeys.clear();
+        for (KeyEvent event : events) { MainActivity.super.dispatchKeyEvent(event); }
+    };
 
     private final Runnable statsUpdater = new Runnable() {
         @Override
@@ -254,6 +277,81 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             rotationInput.setText(Integer.toString(rotation));
         }
         pendingAutoStart = intent.getBooleanExtra("auto_start", false);
+        recognitionRelayPort = intent.getIntExtra("relay_port", 8081);
+    }
+
+    @Override
+    @SuppressLint("GestureBackNavigation") // Air2 Android 9 emits hardware BACK for touchpad double taps.
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_DPAD_CENTER
+                || code == KeyEvent.KEYCODE_BACK) {
+            if (event.getRepeatCount() > 0) { return true; }
+            pendingTapKeys.add(new KeyEvent(event));
+            mainHandler.removeCallbacks(flushTapKeys);
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                logger.log("TOUCH_KEY", -1, 0, "keycode=" + code);
+                if (keyTaps.add(SystemClock.elapsedRealtime(), code == KeyEvent.KEYCODE_BACK ? 2 : 1)) {
+                    pendingTapKeys.clear();
+                    toggleRecognition();
+                } else {
+                    mainHandler.postDelayed(flushTapKeys, TapSequence.MAX_GAP_MS);
+                }
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        // Observe direct screen/trackpad touches too; leave ordinary UI dispatch intact.
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            touchStartX = event.getX();
+            touchStartY = event.getY();
+            touchMoved = false;
+        } else if (Math.abs(event.getX() - touchStartX) > dp(24)
+                || Math.abs(event.getY() - touchStartY) > dp(24)
+                || event.getPointerCount() > 1) {
+            touchMoved = true;
+        }
+        if (event.getActionMasked() == MotionEvent.ACTION_UP
+                && !touchMoved
+                && event.getEventTime() - event.getDownTime() < 250) {
+            if (screenTaps.add(SystemClock.elapsedRealtime(), 1)) { toggleRecognition(); }
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void toggleRecognition() {
+        String phoneHost = hostInput.getText().toString().trim();
+        if (phoneHost.isEmpty() || !recognitionRequestBusy.compareAndSet(false, true)) { return; }
+        recognitionExecutor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL("http://" + phoneHost + ":"
+                        + recognitionRelayPort + "/recognition/toggle").openConnection();
+                connection.setConnectTimeout(3000);
+                connection.setReadTimeout(3000);
+                connection.setRequestMethod("POST");
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) { body.append(line); }
+                }
+                boolean enabled = new JSONObject(body.toString()).getBoolean("enabled");
+                logger.log("RECOGNITION_TOGGLED", -1, 0, "enabled=" + enabled);
+                runOnUiThread(() -> Toast.makeText(this,
+                        "Gesture recognition " + (enabled ? "on" : "off"), Toast.LENGTH_SHORT).show());
+            } catch (Exception error) {
+                logger.log("RECOGNITION_CONTROL_ERROR", -1, 0, readable(error));
+                runOnUiThread(() -> Toast.makeText(this,
+                        "Cannot reach phone recognition control", Toast.LENGTH_LONG).show());
+            } finally {
+                if (connection != null) { connection.disconnect(); }
+                recognitionRequestBusy.set(false);
+            }
+        });
     }
 
     private void requestCameraIfNeeded() {
@@ -725,6 +823,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         releaseCamera();
         connectionExecutor.shutdownNow();
         frameExecutor.shutdownNow();
+        recognitionExecutor.shutdownNow();
         logger.close();
         super.onDestroy();
     }

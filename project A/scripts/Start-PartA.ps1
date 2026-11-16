@@ -6,6 +6,9 @@ param(
     [string]$GlassesIp,
     [int]$StreamPort = 5000,
     [int]$RelayPort = 8081,
+    [int]$DashboardPort = 8000,
+    [switch]$Recognition,
+    [switch]$NoRecognition,
     [ValidateSet(0, 90, 180, 270)]
     [int]$Rotation = 0,
     [ValidateRange(15, 600)]
@@ -295,6 +298,11 @@ if (-not $SkipBuild) {
     Build-Applications
 }
 
+# Models are bundled in the phone APK; no laptop inference service is required.
+# Recognition starts off (it adds phone load); -Recognition enables it at launch.
+# -NoRecognition is kept for existing callers and always wins.
+$recognitionReady = $Recognition -and -not $NoRecognition
+
 & $adb -s $GlassesSerial logcat -c
 & $adb -s $PhoneSerial logcat -c
 
@@ -304,7 +312,8 @@ Install-Apk -Serial $PhoneSerial -Apk $receiverApk
 & $adb -s $PhoneSerial shell input keyevent KEYCODE_WAKEUP | Out-Null
 & $adb -s $PhoneSerial shell wm dismiss-keyguard | Out-Null
 & $adb -s $PhoneSerial shell am start -n "$receiverPackage/.MainActivity" `
-    --ei stream_port $StreamPort --ei relay_port $RelayPort --ez auto_start true
+    --ei stream_port $StreamPort --ei relay_port $RelayPort --ez auto_start true `
+    --ez recognition_enabled $recognitionReady.ToString().ToLowerInvariant()
 if ($LASTEXITCODE -ne 0) {
     throw 'Could not launch the phone receiver.'
 }
@@ -315,7 +324,7 @@ Install-Apk -Serial $GlassesSerial -Apk $senderApk
 & $adb -s $GlassesSerial shell pm grant $senderPackage android.permission.CAMERA 2>$null
 & $adb -s $GlassesSerial shell am force-stop $senderPackage
 & $adb -s $GlassesSerial shell am start -n "$senderPackage/.MainActivity" `
-    --es host $PhoneIp --ei port $StreamPort --ei rotation $Rotation --ez auto_start true
+    --es host $PhoneIp --ei port $StreamPort --ei relay_port $RelayPort --ei rotation $Rotation --ez auto_start true
 if ($LASTEXITCODE -ne 0) {
     throw 'Could not launch the Air2 sender.'
 }
@@ -324,6 +333,7 @@ $relayUrl = "http://${PhoneIp}:$RelayPort/"
 if (-not $NoBrowser) {
     Start-Sleep -Seconds 2
     Start-Process $relayUrl
+
 }
 
 Write-Host 'Waiting up to 20 seconds for a camera frame...' -ForegroundColor Cyan
@@ -356,4 +366,10 @@ try {
 
 Write-Host "Laptop display: $relayUrl" -ForegroundColor Cyan
 Write-Host 'The elapsed timer continues until you press Stop or close the apps.' -ForegroundColor Cyan
+if ($recognitionReady) {
+    Write-Host 'Recognition is ON (runs on the phone).' -ForegroundColor Cyan
+} else {
+    Write-Host 'Recognition is OFF. Rerun with -Recognition to start it on.' -ForegroundColor Cyan
+}
+Write-Host 'Use the phone recognition dropdown or triple-tap the glasses to turn recognition on/off.' -ForegroundColor Cyan
 

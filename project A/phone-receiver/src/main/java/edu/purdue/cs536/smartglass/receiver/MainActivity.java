@@ -22,6 +22,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -62,6 +65,11 @@ public final class MainActivity extends Activity
     private TextView statsText;
     private boolean setupCollapsed;
     private boolean autoCollapsedForConnection;
+    private final RecognitionControl recognition = new RecognitionControl();
+    private PhoneGestureRecognizer phoneRecognizer;
+    private Spinner recognitionSelector;
+    private TextView recognitionText;
+    private int recognitionSelection;
 
     private StreamReceiver receiver;
     private RelayHttpServer relay;
@@ -117,9 +125,10 @@ public final class MainActivity extends Activity
         preferences = getSharedPreferences("receiver", MODE_PRIVATE);
         logger = new SessionLogger(this);
         receiver = new StreamReceiver(this);
-        relay = new RelayHttpServer(this);
+        relay = new RelayHttpServer(this, recognition);
         buildInterface();
         applyIntentConfiguration(getIntent());
+        phoneRecognizer = new PhoneGestureRecognizer(this, recognition);
         refreshAddresses();
         mainHandler.post(statsUpdater);
         logger.log("APP_STARTED", -1, 0,
@@ -192,6 +201,27 @@ public final class MainActivity extends Activity
         setupPanel.addView(buttonRow, matchWrap());
         controls.addView(setupPanel, matchWrap());
 
+        recognitionSelector = new Spinner(this);
+        ArrayAdapter<String> recognitionOptions = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item,
+                new String[]{"Gesture recognition: Off", "Gesture recognition: On"});
+        recognitionOptions.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        recognitionSelector.setAdapter(recognitionOptions);
+        recognitionSelector.setContentDescription("Gesture recognition on or off");
+        recognitionSelector.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position != recognitionSelection) {
+                    recognitionSelection = position;
+                    recognition.setEnabled(position == 1);
+                    recognitionText.setText(recognition.displayText());
+                }
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
+        });
+        controls.addView(recognitionSelector, matchWrap());
+        recognitionText = text("Gesture recognition off", 19, Color.rgb(122, 231, 199));
+        controls.addView(recognitionText, matchWrap());
+
         statusText = text("Receiver stopped", 15, Color.rgb(122, 231, 199));
         statsButton = new Button(this);
         statsButton.setText("Show stats");
@@ -228,6 +258,9 @@ public final class MainActivity extends Activity
         }
         int streamPort = intent.getIntExtra("stream_port", -1);
         int relayPort = intent.getIntExtra("relay_port", -1);
+        recognition.setEnabled(intent.getBooleanExtra("recognition_enabled", false));
+        recognitionSelection = recognition.isEnabled() ? 1 : 0;
+        recognitionSelector.setSelection(recognitionSelection);
         if (streamPort > 0) {
             streamPortInput.setText(Integer.toString(streamPort));
         }
@@ -346,6 +379,7 @@ public final class MainActivity extends Activity
         senderSendTimeMs = frame.senderSendTimeMs;
         senderFrameSize = frame.width + "x" + frame.height;
         relay.publish(frame);
+        phoneRecognizer.offer(frame);
         logger.log("FRAME_RECEIVED", frame.sequence, frame.jpeg.length,
                 "clock_delta_ms=" + lastClockDeltaMs
                         + ";gap_ms=" + gapMs
@@ -433,6 +467,12 @@ public final class MainActivity extends Activity
     }
 
     private void updateStats() {
+        int selected = recognition.isEnabled() ? 1 : 0;
+        if (recognitionSelection != selected) {
+            recognitionSelection = selected;
+            recognitionSelector.setSelection(selected);
+        }
+        recognitionText.setText(recognition.displayText());
         long frames = receivedFrames.get();
         long bytes = receivedBytes.get();
         long elapsedMs = serviceStartedMs == 0
@@ -551,6 +591,7 @@ public final class MainActivity extends Activity
     protected void onDestroy() {
         mainHandler.removeCallbacksAndMessages(null);
         receiver.close();
+        phoneRecognizer.close();
         relay.close();
         DecodedFrame pending = pendingFrame.getAndSet(null);
         if (pending != null && !pending.bitmap.isRecycled()) {

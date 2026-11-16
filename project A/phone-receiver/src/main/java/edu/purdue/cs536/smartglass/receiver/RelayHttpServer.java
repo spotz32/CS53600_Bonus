@@ -10,6 +10,10 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.util.HashMap;
+import java.util.Map;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -33,11 +37,13 @@ final class RelayHttpServer implements AutoCloseable {
     private final Object frameMonitor = new Object();
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final ErrorListener errorListener;
+    private final RecognitionControl recognition;
     private volatile boolean running;
     private volatile ServerSocket serverSocket;
 
-    RelayHttpServer(ErrorListener errorListener) {
+    RelayHttpServer(ErrorListener errorListener, RecognitionControl recognition) {
         this.errorListener = errorListener;
+        this.recognition = recognition;
     }
 
     synchronized void start(int port) throws IOException {
@@ -126,20 +132,30 @@ final class RelayHttpServer implements AutoCloseable {
             }
             String[] parts = requestLine.split(" ");
             String path = parts.length >= 2 ? parts[1] : "/";
+            URI uri = URI.create(path);
+            path = uri.getPath();
             String header;
             while ((header = reader.readLine()) != null && !header.isEmpty()) {
                 // Consume request headers.
             }
 
             OutputStream output = new BufferedOutputStream(closeableClient.getOutputStream());
-            if ("/stream".equals(path)) {
+            if (path.startsWith("/recognition")) {
+                if ("POST".equals(parts[0])) {
+                    if ("/recognition/on".equals(path)) { recognition.setEnabled(true); }
+                    else if ("/recognition/off".equals(path)) { recognition.setEnabled(false); }
+                    else if ("/recognition/toggle".equals(path)) { recognition.toggle(); }
+
+                }
+                sendFixed(output, "application/json", recognition.json(uri.getRawQuery()));
+            } else if ("/stream".equals(path)) {
                 streamFrames(output);
             } else if ("/health".equals(path) || "/status".equals(path)) {
                 sendFixed(output, "application/json", statusJson.get());
             } else {
                 sendFixed(output, "text/html; charset=utf-8", htmlPage());
             }
-        } catch (IOException ignored) {
+        } catch (IOException | IllegalArgumentException ignored) {
             // A browser closing or refreshing the stream is normal.
         } finally {
             clientCount.decrementAndGet();

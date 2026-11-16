@@ -132,6 +132,40 @@ If several glasses or phones are connected, the launcher stops with a list of ca
 
 Either serial override may be used on its own; the other device is still discovered automatically. The serials in the historical environment table above are examples, not launcher defaults. Device discovery leaves the ADB server running so existing mirroring sessions can continue.
 
+## Integrated gesture recognition on the phone
+
+`Start-PartA.ps1` starts streaming with the classifier bundled in the phone APK
+turned **off**, because inference adds phone load (and duplicates laptop work during
+Part B collection). Pass `-Recognition` to start it on. Hand detection runs through MediaPipe (GPU preferred, CPU fallback); the
+exported 400-tree gesture classifier runs on the phone CPU. No laptop recognition
+service, browser tab, or USB connection is needed after the devices are started
+and share Wi-Fi. The laptop remains an optional relay viewer and Part C logger.
+
+- Use the phone's **Gesture recognition: Off / On** dropdown to pause/resume
+  inference. The signal appears below it; raw video continues when recognition is off.
+- Three quick taps on the glasses' right touchpad toggle the same switch. Keep
+  consecutive taps within about 0.65 seconds with the sender app foregrounded.
+- Use `-Recognition` to start with recognition on (`-NoRecognition` is still
+  accepted and forces it off). The phone dropdown or glasses can enable the local
+  model at any time without launching laptop Python.
+- `http://PHONE_IP:8081/recognition` reports runtime, CPU/GPU delegate, model score,
+  inference duration, and trial-model status. Add `?after_prediction=0` to retrieve
+  the bounded prediction buffer used by Part C, including its session ID.
+
+The current model was trained on one session and is an unevaluated trial. Its
+Android forest and feature transform matched all 1,633 saved Python predictions.
+On the Pixel 5, a saved-image replay confirmed GPU inference and recognition;
+this is not an independent accuracy test or an end-to-end Wi-Fi field trial.
+
+To update models after retraining, run `project B/scripts/export_android.py` using
+Part B's Python environment, then rebuild and reinstall the phone APK. The export
+contains learned thresholds and leaf probabilities, not new handwritten pose rules.
+
+The Air2 firmware reports single taps as Enter and double taps as Back, per
+[INMO's touchpad documentation](https://gitee.com/inmolens/docs/blob/master/README.en.md).
+The sender briefly delays these actions to recognize triple taps, including
+single-plus-double sequences. Swipes and long presses do not count as screen taps.
+
 ## Diagnose connected devices
 
 ```powershell

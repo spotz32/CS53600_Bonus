@@ -1,0 +1,85 @@
+\documentclass[10pt]{article}
+
+\usepackage[letterpaper,margin=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.25em}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.05em,topsep=0.1em,parsep=0pt}
+\renewcommand{\arraystretch}{0.95}
+
+\begin{document}
+
+\begin{center}
+    {\large\bfseries CS 536 Bonus Project --- Mid-term Check (Smart Glass Application)}\\[0.15em]
+    Gavin Matoush (PUID: 034350285) \quad|\quad Individual \quad|\quad Plan: Parts A--E (unchanged)
+\end{center}
+\vspace{-0.6em}
+
+\paragraph{Part A --- Live streaming (done, tagged \texttt{BONUS-PartA}).}
+Two Android apps plus a laptop view. The \emph{glass-sender} app on the INMO Air~2 (Android~9) captures camera~0 NV21 preview frames,
+JPEG-encodes them, and sends them over one TCP connection (port 5000) using a versioned frame protocol. The \emph{phone-receiver}
+(Pixel~5) decodes and displays frames and re-serves the newest frame as an HTTP/MJPEG relay (port 8081) that the laptop browser shows,
+along with live stats (FPS, bitrate, stalls, drops). Adaptive tiers (GOOD 640$\times$480@10\,FPS, MODERATE, POOR 320$\times$240@3\,FPS) drop
+frames rather than queue them, and a send watchdog reconnects with backoff. A one-command PowerShell launcher finds both devices over ADB,
+then builds, installs, starts, and opens the laptop view. Streams were verified end-to-end well past 1 minute (210\,s runs).
+
+\paragraph{Part B --- 11-gesture recognition (working, on the phone).}
+MediaPipe hand landmarks $\rightarrow$ normalized features (wrist-centred, scale/roll/handedness-invariant, plus palm/thumb direction)
+$\rightarrow$ a 400-tree Random Forest with an \emph{unknown} rejection threshold (0.55) and temporal smoothing. I collected 5 sessions (s01--s05)
+with both hands and varied backgrounds. The threshold was tuned by rotating validation over s02--s05, and s01 was held out and tested once.
+\textbf{Change from registration:} inference now runs \emph{on the phone} (GPU MediaPipe plus a Java port of the forest, 0 mismatches across 63{,}620 samples, $\sim$40\,ms/frame).
+It is toggled from a dropdown or by triple-tapping the glasses touchpad, so no laptop is needed.\\[0.2em]
+\small
+\begin{tabular}{@{}lc lc lc lc@{}}
+\toprule
+Gesture & F1 & Gesture & F1 & Gesture & F1 & Gesture & F1\\
+\midrule
+Open palm & 0.980 & Thumbs down & 0.936 & OK sign & 0.980 & Three fingers & 0.989\\
+Closed fist & 0.944 & Peace / V & 0.981 & Rock horns & 0.893 & Four fingers & 0.976\\
+Thumbs up & 0.986 & Pointing up & 0.972 & I love you & 0.947 & \textit{Unknown (reject)} & 0.750\\
+\bottomrule
+\end{tabular}\\[0.15em]
+\normalsize
+Held-out test (1{,}633 frames): accuracy 0.943, 11-gesture macro F1 \textbf{0.965}, unknown rejection 92\%, false rejection 4.5\%, 0/77 no-hand false detections.
+Grouped 5-seed k-fold (40 fits, exploratory): macro F1 0.814, rising to 0.836 with augmentation. Main confusions: rock horns vs.\ I-love-you, and thumbs-down recall.
+
+\paragraph{Part C --- Field evaluation (in progress).}
+Built a capture/analysis harness in \texttt{Bonus-PartC}. It plans runs, injects Wi-Fi outages, pulls device CSVs and interface counters, and computes
+throughput (up/down), FPS, jitter, stalls, latency, reconnection, failures, gesture KPIs, and figures.
+\textbf{Done:} Capture~1 (5\,GHz laptop hotspot) had 40 completed 210\,s runs ($\approx$140\,min): normal and 3$\times$5\,s Wi-Fi outages, each with inference off and on.
+Normal runs gave 8.8\,FPS, 1.33\,Mbps, 0 stalls, 19\,ms jitter, and 10\,ms receive-to-display. Turning inference on did not lower FPS (8.80 vs.\ 8.84).
+Capture~5 (glasses in a different room, $-74$\,dBm) has 4 runs so far.
+\textbf{Issues found:}
+(1)~\emph{Glasses Wi-Fi outage:} video froze and \emph{never recovered} (0/24 outages), caused by a half-open socket on the phone and a hung sender watchdog;
+(2)~\emph{Slow recovery:} 10.4\,s median to resume after a phone outage (long backoff, and each reconnect restarted at POOR);
+(3)~\emph{Low frame rate:} 8.8\,FPS against a 10\,FPS target because of the pacing gate, while the camera supports 30\,FPS;
+(4)~\emph{Blind adaptation:} the tier logic used socket-write time, which stays near 0\,ms until the kernel buffer fills, so it never stepped down before a failure.
+\textbf{Still needed:} the 40 packet-loss runs (skipped because no \texttt{tc netem} bridge was set up); other scenarios and networks (PAL3.0, campus/home, cellular 5G);
+in-field gesture KPIs with verified prompts (field F1 is empty so far); finishing the other-room capture; and fixing the stall metric so it counts freezes that last to the end of a run.
+
+\paragraph{Part D --- Faster recovery and $\sim$30\,FPS (implemented, preliminary results).}
+Protocol v3 adds phone \textbf{ACKs} and sender \textbf{heartbeats} on the same TCP link.
+\emph{Recovery:} the phone uses a newest-connection-wins rule with a 3\,s read timeout. The glasses treat a link as dead after 2.5\,s without an ACK and close it at the socket, off the UI thread.
+Reconnects retry after 0/0.25/0.5/1/2\,s, and Android network callbacks trigger an immediate retry. Streaming resumes at GOOD and probes up to HIGH after 1\,s.
+\emph{Frame rate:} profiling showed the Air~2 encodes a frame in about 9\,ms and the phone decodes one in about 8\,ms, so 30\,FPS fits in the 33\,ms budget.
+I added a HIGH tier (640$\times$480, Q60, 30\,FPS, 5 frames in flight), deadline pacing, the camera's maximum preview FPS, a separate phone decode thread where the newest frame wins, Wi-Fi high-performance locks,
+and tier adaptation based on ACK RTT, window saturation, and encode time.
+\textbf{Matched replay vs.\ Part A (13 runs):} normal runs went from 8.8 to \textbf{30.5\,FPS} (5.9\,Mbps, 0 stalls, $\sim$9\,ms RTT).
+During phone outages, recovery went from 10.1\,s to \textbf{4.6\,s} median with 9/9 outages recovered, FPS went from 6.5 to 25.9, and stall time went from 44 to 29\,s.
+A desktop replay test shows the Part~A receiver delivered 0/20 frames after a reconnect, while Part~D delivered 20/20 and switched connections in about 4\,ms.
+
+\paragraph{Remaining work (by Nov 30 / Dec 4).}
+\begin{itemize}
+    \item Part~D: run glasses-outage and both-outage replays to confirm the 0/24 freeze is fixed; finish the other-room A/D comparison (Capture~6); tag \texttt{BONUS-PartD}.
+    \item Part~C: set up the loss bridge and run the loss runs; add PAL3.0, campus/home, and cellular scenarios ($\geq$10 runs each); score in-field gestures; finalize figures; tag \texttt{BONUS-PartC}.
+    \item Part~B: test more participants, lighting, and occlusion; measure camera-to-result latency; record a $\geq$90\,s demo; tag \texttt{BONUS-PartB}.
+    \item Part~E: write the 4--6 page ACM report, prepare the 10-minute presentation, and rehearse the A/B (and D) demo.
+\end{itemize}
+
+\end{document}

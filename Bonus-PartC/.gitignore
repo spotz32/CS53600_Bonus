@@ -1,0 +1,15 @@
+.venv/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+*.pyc
+raw/*
+!raw/README.md
+processed/*
+!processed/README.md
+figures/*
+!figures/README.md
+state/
+instances/
+session.lock
+

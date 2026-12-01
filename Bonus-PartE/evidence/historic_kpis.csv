@@ -1,0 +1,5 @@
+group,build,runs,frames,frame_rate_fps,rendered_fps,payload_mbps,stall_count,stall_duration_total_s,gap_p95_ms,receive_to_display_p50_ms,receive_to_display_p95_ms,encode_p50_ms,encode_p95_ms,tier_high_share,rtt_ewma_p50_ms,resume_to_high_p50_ms,outages,outages_recovered,recovery_p50_ms,recovery_p95_ms
+normal,PartA,10,1858.5,8.84,8.83,1.33,0.0,0.0,141.0,10.0,17.0,9.0,13.0,0.0,,,,,,
+normal,PartD-v2,10,6418.0,30.55,30.48,5.87,0.0,0.0,48.0,12.0,17.75,8.5,13.0,1.0,9.0,,,,,
+wifi-phone,PartA,3,1368.0,6.51,6.51,0.95,4.0,44.48,172.0,10.0,17.0,9.0,16.0,0.0,,,9.0,9.0,10114.73,12522.82
+wifi-phone,PartD-v2,3,5430.0,25.85,25.77,4.03,3.0,28.66,50.0,11.0,17.0,8.0,13.0,0.98,8.6,1157.0,9.0,9.0,4583.23,4640.17

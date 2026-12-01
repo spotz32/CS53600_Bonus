@@ -1,0 +1,72 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.25em,topsep=0.2em}
+\begin{document}
+\begin{center}
+{\Large\bfseries CS 536 Bonus Project: Final Submission Summary}\\[0.3em]
+Gavin Matoush \quad PUID: 034350285 \quad Individual project\\
+Parts A--E \quad November 30, 2026 submission
+\end{center}
+
+\textbf{Completed system.} INMO Air 2 glasses capture and send live JPEG video to
+an Android phone. The phone displays the stream and relays it to a laptop browser.
+The AI application recognizes eleven hand gestures using MediaPipe landmarks and
+a 400-tree random forest, with unknown/no-hand handling and runtime recognition
+control. Recognition can run on the phone; the repository also retains the laptop
+dashboard and training/evaluation tools.
+
+\textbf{Field evaluation (Part C).} The selected Part A captures contain 60
+qualifying runs totaling 190.2 minutes on two Wi-Fi networks: 40 original
+laptop-hotspot runs (Pixel 5), ten later laptop-hotspot runs (OnePlus; AT\&T Wi-Fi
+uplink, first recorded under an ``AT\&T Wi-Fi'' label and corrected from device
+logs), and ten campus iPhone-hotspot runs. All selected runs
+have device CSV logs. The newer matched A/D streaming runs disable recognition.
+Separate 300-second gesture captures compare inference timing between builds.
+The original study used a Pixel 5; newer captures used a OnePlus CPH2611. This
+two-phone coverage strengthens evidence of operation across device and network
+contexts, without treating the differing contexts as a controlled phone benchmark.
+Raw captures are retained unchanged and available on request.
+
+\textbf{Enhancement and results (Part D).} Measurements exposed a half-open TCP
+connection that could freeze baseline video after glasses Wi-Fi loss. Part D adds
+acknowledgements, heartbeats, connection takeover, bounded in-flight frames,
+adaptive pacing, and faster reconnection. In the original matched inference-off
+runs, normal rendered FPS rose from 8.83 to 30.48. On the OnePlus/iPhone hotspot,
+normal FPS rose from 8.90 to 15.09 and glasses-outage recovery improved from 0/9
+to 9/9. In the separate OnePlus gesture runs, inference p50/p95 changed from
+67/94 ms to 55/81 ms, and 71/93 to 59/82 ms in a second independent pair;
+this is descriptive evidence from two runs per build.
+
+\textbf{Recognition evidence and limits.} The final training protocol (six sessions) held out
+session s01, yielding known-gesture macro F1 0.965. Earlier exploratory inspection
+of s01 and the single-participant dataset limit generalization. Live inference
+timing is separate from this offline accuracy evaluation. Two malformed JSONL
+records were disclosed in existing derived comparisons; raw files were not repaired
+or scrubbed. Video stays on local Wi-Fi, including the iPhone setup; 5G is backhaul.
+PAL3.0 feasibility checks did not establish a usable peer-to-peer video route.
+
+\textbf{Ten-minute presentation and demonstration (December 4).}
+\begin{itemize}
+\item Explain the architecture, evaluation separation, two-phone coverage, and
+the failure identified in Part C.
+\item Demonstrate Part A video on phone and laptop, verify the glasses camera
+source, and maintain continuous playback for more than one minute.
+\item Demonstrate Part B gestures, unknown/no-hand states, and recognition
+pause/resume while video continues. Demonstrate Part D recovery if time permits.
+\item Present streaming and separate inference results, limitations, and lessons.
+\end{itemize}
+
+\textbf{Materials.} The final report uses the ACM \texttt{sigconf,10pt} format.
+Current-source ZIPs for Parts A--D include README files and required trained assets;
+the Part E package includes report/slides sources, PDFs, figures, and evidence.
+Repository: \url{https://github.com/spotz32/CS53600_Bonus}.
+Existing published Part A--D tags are historical milestones; the prepared ZIPs
+contain the final working-tree snapshot. Physical rehearsal, Gradescope upload,
+and private-repository collaborator access must be confirmed by the author.
+\end{document}

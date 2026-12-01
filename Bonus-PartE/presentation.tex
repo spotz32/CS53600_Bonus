@@ -1,0 +1,167 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{projectblue}{RGB}{28,65,99}
+\setbeamercolor{structure}{fg=projectblue}
+\title{Resilient Smart-Glasses Video\\with On-Phone Gesture Recognition}
+\subtitle{CS 536 Bonus Project: Parts A--E}
+\author{Gavin Matoush}
+\institute{Purdue University}
+\date{December 4, 2026}
+\graphicspath{{figures/final/}}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{A complete glasses-to-phone-to-laptop application}
+\begin{center}\Large
+INMO Air 2 camera $\longrightarrow$ JPEG/TCP $\longrightarrow$ Android phone\\[1em]
+\normalsize Phone display \quad + \quad On-phone gestures \quad + \quad Laptop MJPEG relay
+\end{center}
+\begin{itemize}
+\item Eleven gestures; unknown and no-hand states; runtime pause/resume.
+\item One-frame replacement at slow stages keeps stale work from accumulating.
+\item Phone runs MediaPipe landmarks and a 400-tree random forest.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Live demonstration: Parts A and B}
+\begin{enumerate}
+\item Show video on phone and laptop; cover and move only the glasses camera.
+\item Keep the stream visible for at least 90 seconds while presenting gestures.
+\item Show Stop, fist, thumbs up/down, peace, pointing, OK, horns,
+I-love-you, three, and four; then unknown and no-hand.
+\item Pause and resume recognition; show that video keeps advancing.
+\end{enumerate}
+\medskip
+Use the Part A build for the required A/B demo. Part D recovery is optional.
+\end{frame}
+
+\begin{frame}{Two experiments answer different questions}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\textbf{Streaming comparison: recognition off}
+\begin{itemize}
+\item Matched A/D runs on the laptop hotspot (AT\&T uplink) and the iPhone hotspot.
+\item Ten 150-second runs per network, per build.
+\item FPS, throughput, gaps, latency, and outage recovery.
+\end{itemize}
+\column{0.49\textwidth}
+\textbf{Separate gesture captures: recognition on}
+\begin{itemize}
+\item Two 300-second runs per build on the same laptop hotspot.
+\item OnePlus phone; 26 verified prompt windows per run.
+\item Inference p50/p95 and observed prediction rate.
+\end{itemize}
+\end{columns}
+\medskip
+Do not pool these captures to claim an isolated cost of turning inference on.
+\end{frame}
+
+\begin{frame}{Device diversity strengthens the evaluation}
+\begin{tabular}{lll}
+\toprule
+Phone & Capture context & Evidence \\
+\midrule
+Google Pixel 5 & Laptop hotspot (Ethernet uplink) & Baseline + enhanced replay \\
+OnePlus CPH2611 & Laptop hotspot (AT\&T Wi-Fi uplink) & Streaming-only A/D \\
+OnePlus CPH2611 & Campus iPhone hotspot & Streaming-only A/D \\
+OnePlus CPH2611 & Laptop hotspot (AT\&T Wi-Fi uplink) & Separate gesture timing \\
+\bottomrule
+\end{tabular}
+\medskip
+\begin{itemize}
+\item Demonstrates operation and enhancement across two Android phone platforms.
+\item Selected Part A coverage: 60 qualifying runs, 190.2 measured minutes.
+\item Same phone within each A/D pair; phone/network differences across contexts
+prevent an isolated hardware ranking.
+\item All video hops remain local Wi-Fi; iPhone 5G is Internet backhaul.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Part C exposed a transport failure; Part D repairs it}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Baseline failure}
+\begin{itemize}
+\item Glasses lose Wi-Fi without closing TCP cleanly.
+\item Phone waits on the old connection; new sender cannot deliver video.
+\item Good average latency can hide an unrecovered freeze.
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Enhancement}
+\begin{itemize}
+\item ACKs, heartbeats, and liveness deadlines.
+\item Newest connection takes ownership.
+\item Bounded in-flight frames and adaptive 30-FPS tier.
+\item Faster reconnection and newest-frame decoding.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Streaming gains appear in both phone deployments}
+\begin{tabular}{lrrr}
+\toprule
+Normal streaming, recognition off & Runs/build & Part A FPS & Part D FPS \\
+\midrule
+Pixel 5 / laptop hotspot & 10 & 8.83 & 30.48 \\
+OnePlus / laptop hotspot (AT\&T) & 2 & 8.42 & 12.19 \\
+OnePlus / iPhone hotspot & 2 & 8.90 & 15.09 \\
+\bottomrule
+\end{tabular}
+\medskip
+\begin{itemize}
+\item OnePlus/iPhone glasses outages: \textbf{0/9 recovered $\rightarrow$ 9/9}.
+\item Phone-outage recovery: 4.02 $\rightarrow$ 2.25 seconds on iPhone hotspot.
+\item Tradeoff: more payload traffic; small increases in normal display p95.
+\end{itemize}
+\small The OnePlus laptop-hotspot row uses the status-sampled FPS estimator; other rows
+use device-log FPS. Compare A/D within each row, not phone hardware across rows.
+\end{frame}
+
+\begin{frame}{Separate gesture runs: inference timing changed}
+\begin{columns}
+\column{0.55\textwidth}
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{live_inference_latency.pdf}
+\column{0.43\textwidth}
+\begin{itemize}
+\item Run 1 p50/p95: 67/94 $\rightarrow$ 55/81 ms.
+\item Run 2 p50/p95: 71/93 $\rightarrow$ 59/82 ms.
+\item Observed rate: 4.11 $\rightarrow$ 4.48 and 4.01 $\rightarrow$ 4.35 Hz.
+\item Two runs per build: descriptive, not a significance claim.
+\item This is inference work, not camera-to-result latency.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Recognition quality is a separate evaluation}
+\begin{columns}
+\column{0.48\textwidth}
+\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{heldout_confusion_matrix.pdf}
+\column{0.50\textwidth}
+\begin{itemize}
+\item s01 excluded from final training/tuning: 1,633 scored frames.
+\item Known-gesture macro F1: 0.965; rotating validation: 0.872.
+\item Earlier exploratory inspection of s01; one participant.
+\item Live model uses all six sessions; its timing/accuracy observations are
+separate from this held-out recipe result.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What the evidence establishes, and what remains limited}
+\begin{itemize}
+\item A working wearable stream and on-phone recognition across Pixel and OnePlus.
+\item A measured connection-liveness failure and a field-tested improvement.
+\item Distinct streaming-off and gesture-on comparisons, with original data preserved.
+\item PAL3.0 peer reachability failed; no successful PAL3.0 or cellular-video claim.
+\item Existing derived summaries disclose two malformed records; raw logs remain intact.
+\item Next experiments: crossed phone/network trials, repeated gesture timing,
+new participants, and synchronized camera-to-result latency.
+\end{itemize}
+\medskip\Large Questions / optional Part D reconnection demonstration
+\end{frame}
+\end{document}

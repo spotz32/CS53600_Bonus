@@ -1,0 +1,108 @@
+[
+  {
+    "source": "Bonus-PartB/reports/generated/final_test_s01/confusion_matrix.csv",
+    "copy": "evidence/heldout_confusion_matrix.csv",
+    "bytes": 596,
+    "sha256": "f5915b5b5cd9bd031ba1f78a124322e0253f58aa073bb72a33701f70429f1c3e"
+  },
+  {
+    "source": "Bonus-PartB/reports/generated/final_test_s01/metrics.json",
+    "copy": "evidence/heldout_metrics.json",
+    "bytes": 2793,
+    "sha256": "539b6feb77853a0add09b28a2fbc929c38784493c859126aa5b0ee381f899ae4"
+  },
+  {
+    "source": "Bonus-PartB/reports/generated/rotating_validation.json",
+    "copy": "evidence/rotating_validation.json",
+    "bytes": 29023,
+    "sha256": "ad6c559ca1da0f255d754abdfeaf9f8ba9ff61164d938e57063a2cf96ce231dc"
+  },
+  {
+    "source": "Bonus-PartC/data/kfold-5seeds-with-s06/REPORT.md",
+    "copy": "evidence/augmentation_study_report.md",
+    "bytes": 1238,
+    "sha256": "8bd7a78c4b5479dca4f356ab8d5b1412f3ffb7a6e4769235353143dbd54ac822"
+  },
+  {
+    "source": "Bonus-PartC/data/kfold-5seeds-with-s06/paired_seed_scores.csv",
+    "copy": "evidence/augmentation_seed_scores.csv",
+    "bytes": 375,
+    "sha256": "d2be0af22b59c83fa99337d44861d68df61746cf38b399eb9e71a3e42b88d590"
+  },
+  {
+    "source": "Bonus-PartD/data/capture 4 partD-v2/processed/partd-v2_vs_parta/kpi_by_group.csv",
+    "copy": "evidence/historic_kpis.csv",
+    "bytes": 706,
+    "sha256": "eedcdfaa1c9f434d74bfef2dd8701af065df19c4ab7ddf2fb51380f0adbbbda1"
+  },
+  {
+    "source": "Bonus-PartD/data/capture 4 partD-v2/processed/partd-v2_vs_parta/matched_runs.csv",
+    "copy": "evidence/historic_matched_runs.csv",
+    "bytes": 4623,
+    "sha256": "a0fecc64fd5936aa53f68dabeb7b7614d68d4cdb33cae7058d3f4c9b755c3789"
+  },
+  {
+    "source": "Bonus-PartC/data/capture 1/processed/run_summaries.csv",
+    "copy": "evidence/historic_a_run_summaries.csv",
+    "bytes": 33098,
+    "sha256": "2bd209d6d8efb0e737e3dad3bf9e9a8fdf4313bc4b8afd21a90ba739593913e5"
+  },
+  {
+    "source": "Bonus-PartD/data/capture 4 partD-v2/processed/run_summaries.csv",
+    "copy": "evidence/historic_d_run_summaries.csv",
+    "bytes": 10782,
+    "sha256": "50baedb4e6ce6c047e54fe45bd621bb866c11a44759ebbd19db85268e1ddf47e"
+  },
+  {
+    "source": "Bonus-PartD/data/iphone5g-campus-building-matched-PartD/processed/partd_vs_parta/kpi_by_group.csv",
+    "copy": "evidence/iphone_kpis.csv",
+    "bytes": 1141,
+    "sha256": "3778ed823930d6af85a38af450f9c186d550106a01a1f5f9fdf31d7aa6068b8c"
+  },
+  {
+    "source": "Bonus-PartD/data/iphone5g-campus-building-matched-PartD/processed/partd_vs_parta/matched_runs.csv",
+    "copy": "evidence/iphone_matched_runs.csv",
+    "bytes": 3959,
+    "sha256": "6efb646ba8183e65467cc732567f1532a8ed1893b50c989a166e81370554b7df"
+  },
+  {
+    "source": "Bonus-PartD/data/iphone5g-campus-building-matched-PartD/processed/partd_vs_parta/matched_outages.csv",
+    "copy": "evidence/iphone_matched_outages.csv",
+    "bytes": 6636,
+    "sha256": "626bf5e88f339a751ce315f92df5559c2a6966fcb327f004cdbc5ea7a0dd9c95"
+  },
+  {
+    "source": "Bonus-PartE/figures/parta_vs_partd/gesture_summary.csv",
+    "copy": "evidence/live_gesture_summary.csv",
+    "bytes": 436,
+    "sha256": "1502d239647bb0a38a19a5f14becf78683cfcd07f128ec92d242f6dfd717fe63"
+  },
+  {
+    "source": "Bonus-PartD/data/gesture-repeat2-20261125-comparison/gesture_summary.csv",
+    "copy": "evidence/live_gesture_summary_repeat2.csv",
+    "bytes": 456,
+    "sha256": "03b5df11246c8ab9df5a2efc068b09dd6ee460e1a2a8eb1adb1aa8fcb660240e"
+  },
+  {
+    "source": "Bonus-PartE/figures/parta_vs_partd/streaming_runs.csv",
+    "copy": "evidence/attwifi_and_gesture_runs.csv",
+    "bytes": 3885,
+    "sha256": "90fce6a1349e5496e2e6b5ee0f3862a0aea4b3e81133166493582e0d68435d62"
+  },
+  {
+    "source": "Bonus-PartD/data/pal30-feasibility.json",
+    "copy": "evidence/pal30-feasibility.json",
+    "bytes": 1271,
+    "sha256": "84d32b43f070a397708d45129004b5840842f56b0934f0c5b438cbd6d9784459"
+  },
+  {
+    "source": "Bonus-PartD/data/iphone5g-campus-building-matched-PartD/processed/partd_vs_parta/partd_vs_parta.pdf",
+    "copy": "figures/final/iphone_comparison.pdf",
+    "sha256": "68bd820714b3a2f645a08769d4c9f37590097c9d7fabd8a9672b173003232559"
+  },
+  {
+    "source": "Bonus-PartE/figures/parta_vs_partd/02_hotspot_fps_by_condition.pdf",
+    "copy": "figures/final/attwifi_comparison.pdf",
+    "sha256": "4906ead85134432808efd36b635093383d56b9dc249b264b8ba1754bd3b1dd54"
+  }
+]

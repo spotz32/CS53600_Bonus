@@ -1,0 +1,743 @@
+{
+  "test_group_untouched": "p01/s01",
+  "development_groups": [
+    "p01/s02",
+    "p01/s03",
+    "p01/s04",
+    "p01/s05",
+    "p01/s06"
+  ],
+  "selection_rule": "max all-label macro F1 with unknown rejection >= 0.9",
+  "selected_threshold": 0.55,
+  "pooled_validation": {
+    "0.2": {
+      "frames": 6964,
+      "accuracy": 0.8688971855255601,
+      "macro_f1_11_gestures": 0.9005419694629118,
+      "macro_f1_all_including_unknown": 0.8674130764346897,
+      "unknown_rejection_rate": 0.6428571428571429,
+      "known_false_rejection_rate": 0.028140547263681592
+    },
+    "0.25": {
+      "frames": 6964,
+      "accuracy": 0.8704767375071798,
+      "macro_f1_11_gestures": 0.900953821087317,
+      "macro_f1_all_including_unknown": 0.8696311395616604,
+      "unknown_rejection_rate": 0.6766917293233082,
+      "known_false_rejection_rate": 0.03156094527363184
+    },
+    "0.3": {
+      "frames": 6964,
+      "accuracy": 0.8687535898908674,
+      "macro_f1_11_gestures": 0.9008323137578041,
+      "macro_f1_all_including_unknown": 0.8692837604736,
+      "unknown_rejection_rate": 0.7142857142857143,
+      "known_false_rejection_rate": 0.04259950248756219
+    },
+    "0.35": {
+      "frames": 6964,
+      "accuracy": 0.8628661688684663,
+      "macro_f1_11_gestures": 0.8991755824310868,
+      "macro_f1_all_including_unknown": 0.8662328187617252,
+      "unknown_rejection_rate": 0.7556390977443609,
+      "known_false_rejection_rate": 0.060945273631840796
+    },
+    "0.4": {
+      "frames": 6964,
+      "accuracy": 0.8510913268236645,
+      "macro_f1_11_gestures": 0.8950912094316151,
+      "macro_f1_all_including_unknown": 0.8598745841846319,
+      "unknown_rejection_rate": 0.8026315789473685,
+      "known_false_rejection_rate": 0.08955223880597014
+    },
+    "0.45": {
+      "frames": 6964,
+      "accuracy": 0.8393164847788627,
+      "macro_f1_11_gestures": 0.8906594403568302,
+      "macro_f1_all_including_unknown": 0.8542541798418699,
+      "unknown_rejection_rate": 0.8477443609022557,
+      "known_false_rejection_rate": 0.11753731343283583
+    },
+    "0.5": {
+      "frames": 6964,
+      "accuracy": 0.8205054566341183,
+      "macro_f1_11_gestures": 0.8826281480432093,
+      "macro_f1_all_including_unknown": 0.843775834675836,
+      "unknown_rejection_rate": 0.8740601503759399,
+      "known_false_rejection_rate": 0.15236318407960198
+    },
+    "0.55": {
+      "frames": 6964,
+      "accuracy": 0.8022688110281447,
+      "macro_f1_11_gestures": 0.8717358951206676,
+      "macro_f1_all_including_unknown": 0.8329275851593027,
+      "unknown_rejection_rate": 0.9135338345864662,
+      "known_false_rejection_rate": 0.18314676616915423
+    },
+    "0.6": {
+      "frames": 6964,
+      "accuracy": 0.7853245261344055,
+      "macro_f1_11_gestures": 0.8617321500189942,
+      "macro_f1_all_including_unknown": 0.8227457016379173,
+      "unknown_rejection_rate": 0.9398496240601504,
+      "known_false_rejection_rate": 0.2103544776119403
+    },
+    "0.65": {
+      "frames": 6964,
+      "accuracy": 0.7630672027570362,
+      "macro_f1_11_gestures": 0.8470899633953096,
+      "macro_f1_all_including_unknown": 0.8076208641930466,
+      "unknown_rejection_rate": 0.9530075187969925,
+      "known_false_rejection_rate": 0.23958333333333334
+    },
+    "0.7": {
+      "frames": 6964,
+      "accuracy": 0.7383687535898908,
+      "macro_f1_11_gestures": 0.829178019122995,
+      "macro_f1_all_including_unknown": 0.7895576255359265,
+      "unknown_rejection_rate": 0.9642857142857143,
+      "known_false_rejection_rate": 0.2702114427860697
+    },
+    "0.75": {
+      "frames": 6964,
+      "accuracy": 0.7145318782309018,
+      "macro_f1_11_gestures": 0.810713028334066,
+      "macro_f1_all_including_unknown": 0.7713795136016096,
+      "unknown_rejection_rate": 0.9755639097744361,
+      "known_false_rejection_rate": 0.29928482587064675
+    },
+    "0.8": {
+      "frames": 6964,
+      "accuracy": 0.6833716255025847,
+      "macro_f1_11_gestures": 0.7852146608733385,
+      "macro_f1_all_including_unknown": 0.746467967062125,
+      "unknown_rejection_rate": 0.9849624060150376,
+      "known_false_rejection_rate": 0.3353544776119403
+    },
+    "0.85": {
+      "frames": 6964,
+      "accuracy": 0.6425904652498564,
+      "macro_f1_11_gestures": 0.7505766255563661,
+      "macro_f1_all_including_unknown": 0.7127794333129774,
+      "unknown_rejection_rate": 0.9906015037593985,
+      "known_false_rejection_rate": 0.3805970149253731
+    }
+  },
+  "folds": [
+    {
+      "validation_group": "p01/s02",
+      "train_groups": [
+        "p01/s03",
+        "p01/s04",
+        "p01/s05",
+        "p01/s06"
+      ],
+      "by_threshold": {
+        "0.2": {
+          "frames": 1544,
+          "accuracy": 0.8374352331606217,
+          "macro_f1_11_gestures": 0.8857315093049258,
+          "macro_f1_all_including_unknown": 0.8354177420709729,
+          "unknown_rejection_rate": 0.5210084033613446,
+          "known_false_rejection_rate": 0.061052631578947365
+        },
+        "0.25": {
+          "frames": 1544,
+          "accuracy": 0.8374352331606217,
+          "macro_f1_11_gestures": 0.8851482756012472,
+          "macro_f1_all_including_unknown": 0.8361853064674535,
+          "unknown_rejection_rate": 0.5462184873949579,
+          "known_false_rejection_rate": 0.06526315789473684
+        },
+        "0.3": {
+          "frames": 1544,
+          "accuracy": 0.8354922279792746,
+          "macro_f1_11_gestures": 0.8834820741163706,
+          "macro_f1_all_including_unknown": 0.8374132583692501,
+          "unknown_rejection_rate": 0.6218487394957983,
+          "known_false_rejection_rate": 0.08280701754385965
+        },
+        "0.35": {
+          "frames": 1544,
+          "accuracy": 0.8277202072538861,
+          "macro_f1_11_gestures": 0.8761901313429619,
+          "macro_f1_all_including_unknown": 0.8340050209254,
+          "unknown_rejection_rate": 0.7142857142857143,
+          "known_false_rejection_rate": 0.10456140350877192
+        },
+        "0.4": {
+          "frames": 1544,
+          "accuracy": 0.8044041450777202,
+          "macro_f1_11_gestures": 0.8626775823621862,
+          "macro_f1_all_including_unknown": 0.8197576373771179,
+          "unknown_rejection_rate": 0.773109243697479,
+          "known_false_rejection_rate": 0.14736842105263157
+        },
+        "0.45": {
+          "frames": 1544,
+          "accuracy": 0.7830310880829016,
+          "macro_f1_11_gestures": 0.8485333494235853,
+          "macro_f1_all_including_unknown": 0.8064531827952571,
+          "unknown_rejection_rate": 0.8403361344537815,
+          "known_false_rejection_rate": 0.18947368421052632
+        },
+        "0.5": {
+          "frames": 1544,
+          "accuracy": 0.7590673575129534,
+          "macro_f1_11_gestures": 0.8370437369305092,
+          "macro_f1_all_including_unknown": 0.7938751094444667,
+          "unknown_rejection_rate": 0.8739495798319328,
+          "known_false_rejection_rate": 0.2343859649122807
+        },
+        "0.55": {
+          "frames": 1544,
+          "accuracy": 0.7338082901554405,
+          "macro_f1_11_gestures": 0.818644440215867,
+          "macro_f1_all_including_unknown": 0.7764345270787563,
+          "unknown_rejection_rate": 0.907563025210084,
+          "known_false_rejection_rate": 0.27017543859649124
+        },
+        "0.6": {
+          "frames": 1544,
+          "accuracy": 0.7091968911917098,
+          "macro_f1_11_gestures": 0.8017275411672723,
+          "macro_f1_all_including_unknown": 0.761285916948112,
+          "unknown_rejection_rate": 0.9495798319327731,
+          "known_false_rejection_rate": 0.30526315789473685
+        },
+        "0.65": {
+          "frames": 1544,
+          "accuracy": 0.6787564766839378,
+          "macro_f1_11_gestures": 0.778670655844692,
+          "macro_f1_all_including_unknown": 0.7395135253479502,
+          "unknown_rejection_rate": 0.9747899159663865,
+          "known_false_rejection_rate": 0.34385964912280703
+        },
+        "0.7": {
+          "frames": 1544,
+          "accuracy": 0.6483160621761658,
+          "macro_f1_11_gestures": 0.7551104229599787,
+          "macro_f1_all_including_unknown": 0.716613602043089,
+          "unknown_rejection_rate": 0.9831932773109243,
+          "known_false_rejection_rate": 0.37964912280701757
+        },
+        "0.75": {
+          "frames": 1544,
+          "accuracy": 0.6224093264248705,
+          "macro_f1_11_gestures": 0.7343549012669514,
+          "macro_f1_all_including_unknown": 0.696880816724716,
+          "unknown_rejection_rate": 0.9915966386554622,
+          "known_false_rejection_rate": 0.40842105263157896
+        },
+        "0.8": {
+          "frames": 1544,
+          "accuracy": 0.5887305699481865,
+          "macro_f1_11_gestures": 0.7064093903812974,
+          "macro_f1_all_including_unknown": 0.66983201591676,
+          "unknown_rejection_rate": 0.9915966386554622,
+          "known_false_rejection_rate": 0.44491228070175437
+        },
+        "0.85": {
+          "frames": 1544,
+          "accuracy": 0.5466321243523317,
+          "macro_f1_11_gestures": 0.6686302500806321,
+          "macro_f1_all_including_unknown": 0.6340553411808779,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.49122807017543857
+        }
+      }
+    },
+    {
+      "validation_group": "p01/s03",
+      "train_groups": [
+        "p01/s02",
+        "p01/s04",
+        "p01/s05",
+        "p01/s06"
+      ],
+      "by_threshold": {
+        "0.2": {
+          "frames": 1685,
+          "accuracy": 0.9062314540059347,
+          "macro_f1_11_gestures": 0.9415886888381858,
+          "macro_f1_all_including_unknown": 0.9001732320444188,
+          "unknown_rejection_rate": 0.5074626865671642,
+          "known_false_rejection_rate": 0.0051579626047711154
+        },
+        "0.25": {
+          "frames": 1685,
+          "accuracy": 0.9109792284866469,
+          "macro_f1_11_gestures": 0.9418672702160922,
+          "macro_f1_all_including_unknown": 0.9061230557627796,
+          "unknown_rejection_rate": 0.5671641791044776,
+          "known_false_rejection_rate": 0.005802707930367505
+        },
+        "0.3": {
+          "frames": 1685,
+          "accuracy": 0.9169139465875371,
+          "macro_f1_11_gestures": 0.9421694925979037,
+          "macro_f1_all_including_unknown": 0.9131526585233137,
+          "unknown_rejection_rate": 0.6417910447761194,
+          "known_false_rejection_rate": 0.006447453255963894
+        },
+        "0.35": {
+          "frames": 1685,
+          "accuracy": 0.9175074183976261,
+          "macro_f1_11_gestures": 0.9421191727217578,
+          "macro_f1_all_including_unknown": 0.9143195741806632,
+          "unknown_rejection_rate": 0.6865671641791045,
+          "known_false_rejection_rate": 0.013539651837524178
+        },
+        "0.4": {
+          "frames": 1685,
+          "accuracy": 0.9169139465875371,
+          "macro_f1_11_gestures": 0.9409624816014722,
+          "macro_f1_all_including_unknown": 0.9144827692938359,
+          "unknown_rejection_rate": 0.746268656716418,
+          "known_false_rejection_rate": 0.024500322372662798
+        },
+        "0.45": {
+          "frames": 1685,
+          "accuracy": 0.9186943620178042,
+          "macro_f1_11_gestures": 0.9412512686079122,
+          "macro_f1_all_including_unknown": 0.9170587328672783,
+          "unknown_rejection_rate": 0.8134328358208955,
+          "known_false_rejection_rate": 0.03481624758220503
+        },
+        "0.5": {
+          "frames": 1685,
+          "accuracy": 0.9050445103857567,
+          "macro_f1_11_gestures": 0.9346502442651633,
+          "macro_f1_all_including_unknown": 0.9061055635351921,
+          "unknown_rejection_rate": 0.8507462686567164,
+          "known_false_rejection_rate": 0.06318504190844616
+        },
+        "0.55": {
+          "frames": 1685,
+          "accuracy": 0.8908011869436202,
+          "macro_f1_11_gestures": 0.9238177864339986,
+          "macro_f1_all_including_unknown": 0.8947726652391487,
+          "unknown_rejection_rate": 0.917910447761194,
+          "known_false_rejection_rate": 0.09348807221147647
+        },
+        "0.6": {
+          "frames": 1685,
+          "accuracy": 0.8753709198813057,
+          "macro_f1_11_gestures": 0.9124444682247351,
+          "macro_f1_all_including_unknown": 0.8816624960162529,
+          "unknown_rejection_rate": 0.9402985074626866,
+          "known_false_rejection_rate": 0.11734364925854288
+        },
+        "0.65": {
+          "frames": 1685,
+          "accuracy": 0.8504451038575668,
+          "macro_f1_11_gestures": 0.8937484678369352,
+          "macro_f1_all_including_unknown": 0.8607637030922074,
+          "unknown_rejection_rate": 0.9552238805970149,
+          "known_false_rejection_rate": 0.14958091553836234
+        },
+        "0.7": {
+          "frames": 1685,
+          "accuracy": 0.8183976261127597,
+          "macro_f1_11_gestures": 0.8691626927019332,
+          "macro_f1_all_including_unknown": 0.833915693847391,
+          "unknown_rejection_rate": 0.9626865671641791,
+          "known_false_rejection_rate": 0.1895551257253385
+        },
+        "0.75": {
+          "frames": 1685,
+          "accuracy": 0.7916913946587537,
+          "macro_f1_11_gestures": 0.8462543372836184,
+          "macro_f1_all_including_unknown": 0.8108487856332077,
+          "unknown_rejection_rate": 0.9776119402985075,
+          "known_false_rejection_rate": 0.2205029013539652
+        },
+        "0.8": {
+          "frames": 1685,
+          "accuracy": 0.769139465875371,
+          "macro_f1_11_gestures": 0.8253121061237189,
+          "macro_f1_all_including_unknown": 0.790684925006885,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.2488716956802063
+        },
+        "0.85": {
+          "frames": 1685,
+          "accuracy": 0.7293768545994065,
+          "macro_f1_11_gestures": 0.793236243573502,
+          "macro_f1_all_including_unknown": 0.7581087202706246,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.29206963249516443
+        }
+      }
+    },
+    {
+      "validation_group": "p01/s04",
+      "train_groups": [
+        "p01/s02",
+        "p01/s03",
+        "p01/s05",
+        "p01/s06"
+      ],
+      "by_threshold": {
+        "0.2": {
+          "frames": 1550,
+          "accuracy": 0.8090322580645162,
+          "macro_f1_11_gestures": 0.8369390991391927,
+          "macro_f1_all_including_unknown": 0.8036259253162407,
+          "unknown_rejection_rate": 0.6105263157894737,
+          "known_false_rejection_rate": 0.04054982817869416
+        },
+        "0.25": {
+          "frames": 1550,
+          "accuracy": 0.8070967741935484,
+          "macro_f1_11_gestures": 0.8365223488406547,
+          "macro_f1_all_including_unknown": 0.8021901510871684,
+          "unknown_rejection_rate": 0.6210526315789474,
+          "known_false_rejection_rate": 0.04673539518900344
+        },
+        "0.3": {
+          "frames": 1550,
+          "accuracy": 0.795483870967742,
+          "macro_f1_11_gestures": 0.8320089111734308,
+          "macro_f1_all_including_unknown": 0.7925171855508085,
+          "unknown_rejection_rate": 0.631578947368421,
+          "known_false_rejection_rate": 0.07147766323024055
+        },
+        "0.35": {
+          "frames": 1550,
+          "accuracy": 0.78,
+          "macro_f1_11_gestures": 0.8295069817071868,
+          "macro_f1_all_including_unknown": 0.7842304829908597,
+          "unknown_rejection_rate": 0.6526315789473685,
+          "known_false_rejection_rate": 0.11202749140893471
+        },
+        "0.4": {
+          "frames": 1550,
+          "accuracy": 0.7535483870967742,
+          "macro_f1_11_gestures": 0.8156437510296853,
+          "macro_f1_all_including_unknown": 0.7682422451622787,
+          "unknown_rejection_rate": 0.7052631578947368,
+          "known_false_rejection_rate": 0.16563573883161511
+        },
+        "0.45": {
+          "frames": 1550,
+          "accuracy": 0.727741935483871,
+          "macro_f1_11_gestures": 0.8019237102019647,
+          "macro_f1_all_including_unknown": 0.7531283935068235,
+          "unknown_rejection_rate": 0.7368421052631579,
+          "known_false_rejection_rate": 0.21580756013745706
+        },
+        "0.5": {
+          "frames": 1550,
+          "accuracy": 0.6993548387096774,
+          "macro_f1_11_gestures": 0.7814203486390704,
+          "macro_f1_all_including_unknown": 0.7333758235916849,
+          "unknown_rejection_rate": 0.7789473684210526,
+          "known_false_rejection_rate": 0.2639175257731959
+        },
+        "0.55": {
+          "frames": 1550,
+          "accuracy": 0.6735483870967742,
+          "macro_f1_11_gestures": 0.7606799228055887,
+          "macro_f1_all_including_unknown": 0.7139872441027143,
+          "unknown_rejection_rate": 0.8105263157894737,
+          "known_false_rejection_rate": 0.30515463917525776
+        },
+        "0.6": {
+          "frames": 1550,
+          "accuracy": 0.6535483870967742,
+          "macro_f1_11_gestures": 0.7437548394697934,
+          "macro_f1_all_including_unknown": 0.6988802286159564,
+          "unknown_rejection_rate": 0.8526315789473684,
+          "known_false_rejection_rate": 0.3402061855670103
+        },
+        "0.65": {
+          "frames": 1550,
+          "accuracy": 0.6251612903225806,
+          "macro_f1_11_gestures": 0.7164919692329053,
+          "macro_f1_all_including_unknown": 0.6734624343941541,
+          "unknown_rejection_rate": 0.8736842105263158,
+          "known_false_rejection_rate": 0.37869415807560136
+        },
+        "0.7": {
+          "frames": 1550,
+          "accuracy": 0.6064516129032258,
+          "macro_f1_11_gestures": 0.6967773737728145,
+          "macro_f1_all_including_unknown": 0.6557121728816661,
+          "unknown_rejection_rate": 0.9052631578947369,
+          "known_false_rejection_rate": 0.4041237113402062
+        },
+        "0.75": {
+          "frames": 1550,
+          "accuracy": 0.5780645161290323,
+          "macro_f1_11_gestures": 0.6633632987489393,
+          "macro_f1_all_including_unknown": 0.6249046247245403,
+          "unknown_rejection_rate": 0.9263157894736842,
+          "known_false_rejection_rate": 0.43986254295532645
+        },
+        "0.8": {
+          "frames": 1550,
+          "accuracy": 0.54,
+          "macro_f1_11_gestures": 0.6203439006233625,
+          "macro_f1_all_including_unknown": 0.5847894048353474,
+          "unknown_rejection_rate": 0.9368421052631579,
+          "known_false_rejection_rate": 0.4824742268041237
+        },
+        "0.85": {
+          "frames": 1550,
+          "accuracy": 0.49483870967741933,
+          "macro_f1_11_gestures": 0.5699997892931797,
+          "macro_f1_all_including_unknown": 0.538061338778745,
+          "unknown_rejection_rate": 0.9578947368421052,
+          "known_false_rejection_rate": 0.5319587628865979
+        }
+      }
+    },
+    {
+      "validation_group": "p01/s05",
+      "train_groups": [
+        "p01/s02",
+        "p01/s03",
+        "p01/s04",
+        "p01/s06"
+      ],
+      "by_threshold": {
+        "0.2": {
+          "frames": 1696,
+          "accuracy": 0.9257075471698113,
+          "macro_f1_11_gestures": 0.9363617843950812,
+          "macro_f1_all_including_unknown": 0.9256650540383347,
+          "unknown_rejection_rate": 0.8811188811188811,
+          "known_false_rejection_rate": 0.014810045074050225
+        },
+        "0.25": {
+          "frames": 1696,
+          "accuracy": 0.9280660377358491,
+          "macro_f1_11_gestures": 0.9378877918186419,
+          "macro_f1_all_including_unknown": 0.9281151645830245,
+          "unknown_rejection_rate": 0.9090909090909091,
+          "known_false_rejection_rate": 0.0180296200901481
+        },
+        "0.3": {
+          "frames": 1696,
+          "accuracy": 0.9274764150943396,
+          "macro_f1_11_gestures": 0.939034457746671,
+          "macro_f1_all_including_unknown": 0.9277576857560025,
+          "unknown_rejection_rate": 0.9090909090909091,
+          "known_false_rejection_rate": 0.02189311010946555
+        },
+        "0.35": {
+          "frames": 1696,
+          "accuracy": 0.9268867924528302,
+          "macro_f1_11_gestures": 0.9395703499015574,
+          "macro_f1_all_including_unknown": 0.9275375166897448,
+          "unknown_rejection_rate": 0.9300699300699301,
+          "known_false_rejection_rate": 0.028976175144880875
+        },
+        "0.4": {
+          "frames": 1696,
+          "accuracy": 0.9245283018867925,
+          "macro_f1_11_gestures": 0.9393471061443374,
+          "macro_f1_all_including_unknown": 0.9261652684684881,
+          "unknown_rejection_rate": 0.958041958041958,
+          "known_false_rejection_rate": 0.03992273019961365
+        },
+        "0.45": {
+          "frames": 1696,
+          "accuracy": 0.9180424528301887,
+          "macro_f1_11_gestures": 0.9371133527340106,
+          "macro_f1_all_including_unknown": 0.921388910928351,
+          "unknown_rejection_rate": 0.972027972027972,
+          "known_false_rejection_rate": 0.05344494526722473
+        },
+        "0.5": {
+          "frames": 1696,
+          "accuracy": 0.9074292452830188,
+          "macro_f1_11_gestures": 0.9331079761967519,
+          "macro_f1_all_including_unknown": 0.9137412322691035,
+          "unknown_rejection_rate": 0.9790209790209791,
+          "known_false_rejection_rate": 0.07147456535737283
+        },
+        "0.55": {
+          "frames": 1696,
+          "accuracy": 0.8944575471698113,
+          "macro_f1_11_gestures": 0.9259789012689231,
+          "macro_f1_all_including_unknown": 0.9043695483854016,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.09207984546039923
+        },
+        "0.6": {
+          "frames": 1696,
+          "accuracy": 0.8862028301886793,
+          "macro_f1_11_gestures": 0.9226916389508013,
+          "macro_f1_all_including_unknown": 0.8987636320011975,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.1056020605280103
+        },
+        "0.65": {
+          "frames": 1696,
+          "accuracy": 0.8761792452830188,
+          "macro_f1_11_gestures": 0.9164244930729377,
+          "macro_f1_all_including_unknown": 0.8908731271789776,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.11783644558918223
+        },
+        "0.7": {
+          "frames": 1696,
+          "accuracy": 0.8584905660377359,
+          "macro_f1_11_gestures": 0.9054215561926114,
+          "macro_f1_all_including_unknown": 0.877541283462655,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.13844172569220864
+        },
+        "0.75": {
+          "frames": 1696,
+          "accuracy": 0.8384433962264151,
+          "macro_f1_11_gestures": 0.8934065988015238,
+          "macro_f1_all_including_unknown": 0.8630102694805712,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.16419832582099164
+        },
+        "0.8": {
+          "frames": 1696,
+          "accuracy": 0.8024764150943396,
+          "macro_f1_11_gestures": 0.869252098966464,
+          "macro_f1_all_including_unknown": 0.8361433569458815,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.206052801030264
+        },
+        "0.85": {
+          "frames": 1696,
+          "accuracy": 0.7623820754716981,
+          "macro_f1_11_gestures": 0.8404341692118797,
+          "macro_f1_all_including_unknown": 0.8056023212851882,
+          "unknown_rejection_rate": 1.0,
+          "known_false_rejection_rate": 0.2517707662588538
+        }
+      }
+    },
+    {
+      "validation_group": "p01/s06",
+      "train_groups": [
+        "p01/s02",
+        "p01/s03",
+        "p01/s04",
+        "p01/s05"
+      ],
+      "by_threshold": {
+        "0.2": {
+          "frames": 489,
+          "accuracy": 0.8323108384458078,
+          "macro_f1_11_gestures": 0.8399320090262105,
+          "macro_f1_all_including_unknown": 0.8209379334117938,
+          "unknown_rejection_rate": 0.6829268292682927,
+          "known_false_rejection_rate": 0.008928571428571428
+        },
+        "0.25": {
+          "frames": 489,
+          "accuracy": 0.83640081799591,
+          "macro_f1_11_gestures": 0.8413701189388966,
+          "macro_f1_all_including_unknown": 0.8253328288329004,
+          "unknown_rejection_rate": 0.7317073170731707,
+          "known_false_rejection_rate": 0.011160714285714286
+        },
+        "0.3": {
+          "frames": 489,
+          "accuracy": 0.83640081799591,
+          "macro_f1_11_gestures": 0.8459926150868164,
+          "macro_f1_all_including_unknown": 0.8267915322637016,
+          "unknown_rejection_rate": 0.7317073170731707,
+          "known_false_rejection_rate": 0.017857142857142856
+        },
+        "0.35": {
+          "frames": 489,
+          "accuracy": 0.8261758691206544,
+          "macro_f1_11_gestures": 0.8401219743360534,
+          "macro_f1_all_including_unknown": 0.8169434813897785,
+          "unknown_rejection_rate": 0.7317073170731707,
+          "known_false_rejection_rate": 0.03125
+        },
+        "0.4": {
+          "frames": 489,
+          "accuracy": 0.8261758691206544,
+          "macro_f1_11_gestures": 0.8477419454073979,
+          "macro_f1_all_including_unknown": 0.8195776157604856,
+          "unknown_rejection_rate": 0.7560975609756098,
+          "known_false_rejection_rate": 0.05580357142857143
+        },
+        "0.45": {
+          "frames": 489,
+          "accuracy": 0.8241308793456033,
+          "macro_f1_11_gestures": 0.8501839170884353,
+          "macro_f1_all_including_unknown": 0.8216720841650517,
+          "unknown_rejection_rate": 0.8048780487804879,
+          "known_false_rejection_rate": 0.078125
+        },
+        "0.5": {
+          "frames": 489,
+          "accuracy": 0.8057259713701431,
+          "macro_f1_11_gestures": 0.8433954442578364,
+          "macro_f1_all_including_unknown": 0.8083328350767758,
+          "unknown_rejection_rate": 0.8048780487804879,
+          "known_false_rejection_rate": 0.11830357142857142
+        },
+        "0.55": {
+          "frames": 489,
+          "accuracy": 0.8016359918200409,
+          "macro_f1_11_gestures": 0.8385690410067492,
+          "macro_f1_all_including_unknown": 0.8047360230009678,
+          "unknown_rejection_rate": 0.8536585365853658,
+          "known_false_rejection_rate": 0.13616071428571427
+        },
+        "0.6": {
+          "frames": 489,
+          "accuracy": 0.7832310838445807,
+          "macro_f1_11_gestures": 0.82433361554336,
+          "macro_f1_all_including_unknown": 0.7909360974716054,
+          "unknown_rejection_rate": 0.9024390243902439,
+          "known_false_rejection_rate": 0.171875
+        },
+        "0.65": {
+          "frames": 489,
+          "accuracy": 0.7730061349693251,
+          "macro_f1_11_gestures": 0.8172430665792483,
+          "macro_f1_all_including_unknown": 0.7825205341517782,
+          "unknown_rejection_rate": 0.9024390243902439,
+          "known_false_rejection_rate": 0.18973214285714285
+        },
+        "0.7": {
+          "frames": 489,
+          "accuracy": 0.7484662576687117,
+          "macro_f1_11_gestures": 0.7989369824692667,
+          "macro_f1_all_including_unknown": 0.7646099795560252,
+          "unknown_rejection_rate": 0.926829268292683,
+          "known_false_rejection_rate": 0.22321428571428573
+        },
+        "0.75": {
+          "frames": 489,
+          "accuracy": 0.7423312883435583,
+          "macro_f1_11_gestures": 0.7936386699627164,
+          "macro_f1_all_including_unknown": 0.7596705729138519,
+          "unknown_rejection_rate": 0.9512195121951219,
+          "known_false_rejection_rate": 0.23660714285714285
+        },
+        "0.8": {
+          "frames": 489,
+          "accuracy": 0.7280163599182005,
+          "macro_f1_11_gestures": 0.7771522328854741,
+          "macro_f1_all_including_unknown": 0.7449915773395643,
+          "unknown_rejection_rate": 0.975609756097561,
+          "known_false_rejection_rate": 0.25669642857142855
+        },
+        "0.85": {
+          "frames": 489,
+          "accuracy": 0.6993865030674846,
+          "macro_f1_11_gestures": 0.7486914867213788,
+          "macro_f1_all_including_unknown": 0.7165235570942626,
+          "unknown_rejection_rate": 0.975609756097561,
+          "known_false_rejection_rate": 0.29017857142857145
+        }
+      }
+    }
+  ]
+}

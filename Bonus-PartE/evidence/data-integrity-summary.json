@@ -1,0 +1,31 @@
+{
+  "inventory_files_checked": 91739,
+  "inventory_bytes_checked": 13367085957,
+  "entire_data_tree_unchanged": false,
+  "report_input_roots": [
+    "data/capture 1/",
+    "data/capture 4 partD-v2/",
+    "data/attwifi-PartA/",
+    "data/attwifi-PartD/",
+    "data/iphone5g-campus-building-matched-PartA/",
+    "data/iphone5g-campus-building-matched-PartD/",
+    "data/gesture-PartA/",
+    "data/gesture-PartD/",
+    "data/kfold-phone-5seeds/",
+    "project B/data/",
+    "project B/models/",
+    "project B/reports/"
+  ],
+  "report_inputs_unchanged": true,
+  "report_input_differences": {
+    "changed": [],
+    "missing": [],
+    "added": []
+  },
+  "concurrent_changes_outside_report_inputs": {
+    "changed": 2,
+    "missing": 1,
+    "added": 2436
+  },
+  "explanation": "All detected differences were under gavin-temp-verify-PartA/PartD or their console log. The console log records an independently running capture. Final preparation did not start, stop, scrub, or write these captures. Full inventory and diff remain in submission/."
+}

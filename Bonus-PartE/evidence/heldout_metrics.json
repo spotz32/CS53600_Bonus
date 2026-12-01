@@ -1,0 +1,103 @@
+{
+  "threshold": 0.55,
+  "split": "test",
+  "split_groups": [
+    "p01/s01"
+  ],
+  "test_samples": 1633,
+  "macro_f1_11_gestures": 0.9654429495004507,
+  "macro_f1_all_including_unknown": 0.9424804555841634,
+  "unknown_rejection_rate": 0.905511811023622,
+  "known_false_rejection_rate": 0.04780876494023904,
+  "no_hand_frames": 77,
+  "no_hand_false_detections": 0,
+  "no_hand_false_detection_rate": 0.0,
+  "score_is_calibrated_probability": false,
+  "classification_report": {
+    "open_palm": {
+      "precision": 0.983739837398374,
+      "recall": 0.968,
+      "f1-score": 0.9758064516129032,
+      "support": 125.0
+    },
+    "closed_fist": {
+      "precision": 0.96875,
+      "recall": 0.9207920792079208,
+      "f1-score": 0.9441624365482234,
+      "support": 101.0
+    },
+    "thumbs_up": {
+      "precision": 0.972972972972973,
+      "recall": 1.0,
+      "f1-score": 0.9863013698630136,
+      "support": 144.0
+    },
+    "thumbs_down": {
+      "precision": 1.0,
+      "recall": 0.8794326241134752,
+      "f1-score": 0.9358490566037736,
+      "support": 141.0
+    },
+    "peace": {
+      "precision": 1.0,
+      "recall": 0.9699248120300752,
+      "f1-score": 0.9847328244274809,
+      "support": 133.0
+    },
+    "pointing_up": {
+      "precision": 0.9722222222222222,
+      "recall": 0.9722222222222222,
+      "f1-score": 0.9722222222222222,
+      "support": 144.0
+    },
+    "ok_sign": {
+      "precision": 0.9862068965517241,
+      "recall": 0.959731543624161,
+      "f1-score": 0.9727891156462585,
+      "support": 149.0
+    },
+    "rock_horns": {
+      "precision": 1.0,
+      "recall": 0.8071428571428572,
+      "f1-score": 0.8932806324110671,
+      "support": 140.0
+    },
+    "i_love_you": {
+      "precision": 0.9436619718309859,
+      "recall": 0.9640287769784173,
+      "f1-score": 0.9537366548042705,
+      "support": 139.0
+    },
+    "three_fingers": {
+      "precision": 1.0,
+      "recall": 0.9716312056737588,
+      "f1-score": 0.9856115107913669,
+      "support": 141.0
+    },
+    "four_fingers": {
+      "precision": 0.9862068965517241,
+      "recall": 0.959731543624161,
+      "f1-score": 0.9727891156462585,
+      "support": 149.0
+    },
+    "unknown": {
+      "precision": 0.6149732620320856,
+      "recall": 0.905511811023622,
+      "f1-score": 0.732484076433121,
+      "support": 127.0
+    },
+    "accuracy": 0.9406001224739743,
+    "macro avg": {
+      "precision": 0.9523945049633409,
+      "recall": 0.9398457896367226,
+      "f1-score": 0.9424804555841634,
+      "support": 1633.0
+    },
+    "weighted avg": {
+      "precision": 0.9547333810887327,
+      "recall": 0.9406001224739743,
+      "f1-score": 0.9441545212368411,
+      "support": 1633.0
+    }
+  }
+}

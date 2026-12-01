@@ -1,0 +1,799 @@
+[
+  {
+    "capture": "capture 1",
+    "network": "5GHz-WiFi",
+    "network_correction": null,
+    "route": "Glasses -> 192.168.137.0/24 hotspot WLAN -> Pixel 5; phone relay -> laptop; no cellular video route established",
+    "setting": "Location and wearer motion not supplied; Wi-Fi SSID GAVINPURDUE 7734; physical context requires operator annotation",
+    "runs": [
+      {
+        "run_id": "r01-normal-10-none",
+        "duration_s": 210.03099999998813,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-08-none",
+        "duration_s": 210.06299999999464,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-06-none",
+        "duration_s": 210.01600000000326,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-01-none",
+        "duration_s": 210.18799999999464,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-07-none",
+        "duration_s": 210.01599999997416,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-05-none",
+        "duration_s": 210.31299999999464,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-07-none",
+        "duration_s": 210.01499999998487,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-04-none",
+        "duration_s": 210.01599999997416,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-02-none",
+        "duration_s": 210.0470000000205,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-03-none",
+        "duration_s": 210.04699999999139,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-04-none",
+        "duration_s": 210.17199999999139,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-10-none",
+        "duration_s": 210.06200000000536,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-02-none",
+        "duration_s": 210.13999999998487,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-09-none",
+        "duration_s": 210.01499999998487,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-01-none",
+        "duration_s": 210.26500000001397,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-08-none",
+        "duration_s": 210.06200000000536,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-09-none",
+        "duration_s": 210.03200000000652,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-03-none",
+        "duration_s": 210.06200000000536,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-05-none",
+        "duration_s": 210.09299999999348,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-06-none",
+        "duration_s": 210.0779999999795,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-10-phone",
+        "duration_s": 210.21900000001187,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-08-phone",
+        "duration_s": 210.03100000001723,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-06-phone",
+        "duration_s": 210.0779999999795,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-01-phone",
+        "duration_s": 210.09400000001187,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-07-phone",
+        "duration_s": 210.04699999999139,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-05-phone",
+        "duration_s": 210.125,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-07-phone",
+        "duration_s": 210.34400000001187,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-04-phone",
+        "duration_s": 210.0789999999979,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-02-phone",
+        "duration_s": 210.0779999999795,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-03-phone",
+        "duration_s": 210.01600000000326,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-04-phone",
+        "duration_s": 210.20300000000861,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-10-phone",
+        "duration_s": 210.09399999998277,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-02-phone",
+        "duration_s": 210.07800000000861,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-09-phone",
+        "duration_s": 210.07800000000861,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-01-phone",
+        "duration_s": 210.0,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-08-phone",
+        "duration_s": 211.59399999998277,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-09-phone",
+        "duration_s": 210.39000000001397,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-03-phone",
+        "duration_s": 210.31200000000536,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-05-phone",
+        "duration_s": 210.03200000000652,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-06-phone",
+        "duration_s": 210.03100000001723,
+        "runtime": "phone",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      }
+    ],
+    "qualifying_runs": 40,
+    "qualifying_duration_s": 8405.65599999993
+  },
+  {
+    "capture": "capture 4 partD-v2",
+    "network": "5GHz-WiFi",
+    "network_correction": null,
+    "route": "Glasses -> 192.168.137.0/24 hotspot WLAN -> Pixel 5; phone relay -> laptop; no cellular video route established",
+    "setting": "Part D v2 (fast reconnect + resume at GOOD) check; same place, wearer, lighting and hotspot (SSID GAVINPURDUE 7734) as captures 1 and 3; no gesture prompts",
+    "runs": [
+      {
+        "run_id": "r01-normal-10-none",
+        "duration_s": 210.04699999999139,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-08-none",
+        "duration_s": 210.23499999998603,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-06-none",
+        "duration_s": 210.3279999999795,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-01-none",
+        "duration_s": 210.09400000001187,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-07-none",
+        "duration_s": 210.03099999998813,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-05-none",
+        "duration_s": 210.04699999999139,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-04-none",
+        "duration_s": 210.09400000001187,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-02-none",
+        "duration_s": 210.04699999999139,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-02-none",
+        "duration_s": 210.2029999999795,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-08-none",
+        "duration_s": 210.04699999999139,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-09-none",
+        "duration_s": 210.03099999998813,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-normal-03-none",
+        "duration_s": 210.0789999999979,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-05-none",
+        "duration_s": 210.06200000000536,
+        "runtime": "none",
+        "phone": "Pixel 5",
+        "condition": "wifi"
+      }
+    ],
+    "qualifying_runs": 13,
+    "qualifying_duration_s": 2731.344999999914
+  },
+  {
+    "capture": "attwifi-PartA",
+    "network": "AT&T Wi-Fi",
+    "network_correction": {
+      "actual_ssid": "GAVINPURDUE 7734",
+      "source": "Bonus-PartD/data/attwifi-PartA/network-continuation.json",
+      "meaning": "laptop Windows hotspot; AT&T Wi-Fi was only its uplink"
+    },
+    "route": "Air 2 -> AT&T Wi-Fi LAN -> phone; phone relay -> laptop on the same LAN",
+    "setting": "AT&T Wi-Fi test location; same placement, wearer, lighting, and motion for matched Part A and Part D runs",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-none",
+        "duration_s": 150.0779999999795,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-07-none",
+        "duration_s": 150.17199999990407,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-02-none",
+        "duration_s": 150.53099999995902,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-03-none",
+        "duration_s": 150.0470000000205,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-04-none",
+        "duration_s": 150.25,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-02-none",
+        "duration_s": 150.51599999994505,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-01-none",
+        "duration_s": 150.0,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-08-none",
+        "duration_s": 150.125,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-05-none",
+        "duration_s": 151.95300000009593,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-06-none",
+        "duration_s": 150.03200000000652,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      }
+    ],
+    "qualifying_runs": 10,
+    "qualifying_duration_s": 1503.7039999999106
+  },
+  {
+    "capture": "attwifi-PartD",
+    "network": "AT&T Wi-Fi",
+    "network_correction": {
+      "actual_ssid": "GAVINPURDUE 7734",
+      "source": "Bonus-PartD/data/attwifi-PartD/network-continuation.json",
+      "meaning": "laptop Windows hotspot; AT&T Wi-Fi was only its uplink"
+    },
+    "route": "Air 2 -> AT&T Wi-Fi LAN -> phone; phone relay -> laptop on the same LAN",
+    "setting": "AT&T Wi-Fi test location; same placement, wearer, lighting, and motion for matched Part A and Part D runs",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-none",
+        "duration_s": 150.46799999999348,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-07-none",
+        "duration_s": 150.0,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-02-none",
+        "duration_s": 150.03099999995902,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-03-none",
+        "duration_s": 150.09400000004098,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-04-none",
+        "duration_s": 150.40600000007544,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-02-none",
+        "duration_s": 150.18800000008196,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-01-none",
+        "duration_s": 150.0470000000205,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-08-none",
+        "duration_s": 150.2970000000205,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-05-none",
+        "duration_s": 150.03099999995902,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-06-none",
+        "duration_s": 150.01500000001397,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      }
+    ],
+    "qualifying_runs": 10,
+    "qualifying_duration_s": 1501.5770000001648
+  },
+  {
+    "capture": "iphone5g-campus-building-matched-PartA",
+    "network": "iPhone Personal Hotspot (5G UW cellular backhaul)",
+    "network_correction": null,
+    "route": "Air 2 -> iPhone hotspot WLAN -> Android phone; phone relay -> laptop on the same iPhone hotspot. Video stays on the hotspot WLAN; cellular carries only internet traffic.",
+    "setting": "Campus building; iPhone hotspot 'iPhone'; same wearer, placement and motion for matched Part A and Part D runs",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-none",
+        "duration_s": 150.0,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-07-none",
+        "duration_s": 150.03200000000652,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-02-none",
+        "duration_s": 150.01599999994505,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-03-none",
+        "duration_s": 150.03100000007544,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-04-none",
+        "duration_s": 150.01500000001397,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-02-none",
+        "duration_s": 150.2970000000205,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-01-none",
+        "duration_s": 150.31299999996554,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-08-none",
+        "duration_s": 150.15599999995902,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-05-none",
+        "duration_s": 150.03200000000652,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-06-none",
+        "duration_s": 150.03099999995902,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      }
+    ],
+    "qualifying_runs": 10,
+    "qualifying_duration_s": 1500.9229999999516
+  },
+  {
+    "capture": "iphone5g-campus-building-matched-PartD",
+    "network": "iPhone Personal Hotspot (5G UW cellular backhaul)",
+    "network_correction": null,
+    "route": "Air 2 -> iPhone hotspot WLAN -> Android phone; phone relay -> laptop on the same iPhone hotspot. Video stays on the hotspot WLAN; cellular carries only internet traffic.",
+    "setting": "Campus building; iPhone hotspot 'iPhone'; same wearer, placement and motion for matched Part A and Part D runs",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-none",
+        "duration_s": 150.06199999991804,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-07-none",
+        "duration_s": 150.01500000001397,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-02-none",
+        "duration_s": 150.0,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-03-none",
+        "duration_s": 150.06200000003446,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-04-none",
+        "duration_s": 150.06200000003446,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-normal-02-none",
+        "duration_s": 150.14000000001397,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "normal"
+      },
+      {
+        "run_id": "r01-wifi-01-none",
+        "duration_s": 150.15599999995902,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-08-none",
+        "duration_s": 150.0,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-05-none",
+        "duration_s": 150.14100000006147,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      },
+      {
+        "run_id": "r01-wifi-06-none",
+        "duration_s": 150.09400000004098,
+        "runtime": "none",
+        "phone": "CPH2611",
+        "condition": "wifi"
+      }
+    ],
+    "qualifying_runs": 10,
+    "qualifying_duration_s": 1500.7320000000764
+  },
+  {
+    "capture": "gesture-PartA",
+    "network": "AT&T Wi-Fi backhaul via Windows hotspot",
+    "network_correction": null,
+    "route": "Air 2 -> Windows hotspot WLAN -> phone; phone relay -> laptop; AT&T Wi-Fi provides laptop backhaul",
+    "setting": "AT&T Wi-Fi test location; operator performs visually verified Part B gesture prompts under matched Part A and Part D conditions",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-phone",
+        "duration_s": 300.094000000041,
+        "runtime": "phone",
+        "phone": "CPH2611",
+        "condition": "normal"
+      }
+    ],
+    "qualifying_runs": 1,
+    "qualifying_duration_s": 300.094000000041
+  },
+  {
+    "capture": "gesture-PartD",
+    "network": "AT&T Wi-Fi backhaul via Windows hotspot",
+    "network_correction": null,
+    "route": "Air 2 -> Windows hotspot WLAN -> phone; phone relay -> laptop; AT&T Wi-Fi provides laptop backhaul",
+    "setting": "AT&T Wi-Fi test location; operator performs visually verified Part B gesture prompts under matched Part A and Part D conditions",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-phone",
+        "duration_s": 300.18799999996554,
+        "runtime": "phone",
+        "phone": "CPH2611",
+        "condition": "normal"
+      }
+    ],
+    "qualifying_runs": 1,
+    "qualifying_duration_s": 300.18799999996554
+  },
+  {
+    "capture": "gesture-repeat2-20261125-PartA",
+    "network": "AT&T Wi-Fi backhaul via Windows hotspot",
+    "network_correction": null,
+    "route": "Air 2 -> Windows hotspot WLAN -> phone; phone relay -> laptop; AT&T Wi-Fi provides laptop backhaul",
+    "setting": "Second independent gesture timing collection; operator confirmed same OnePlus CPH2611 and Windows hotspot setup as previous gesture pair. Keep placement, wearer, lighting and motion matched between builds.",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-phone",
+        "duration_s": 300.06299999996554,
+        "runtime": "phone",
+        "phone": "CPH2611",
+        "condition": "normal"
+      }
+    ],
+    "qualifying_runs": 1,
+    "qualifying_duration_s": 300.06299999996554
+  },
+  {
+    "capture": "gesture-repeat2-20261125-PartD",
+    "network": "AT&T Wi-Fi backhaul via Windows hotspot",
+    "network_correction": null,
+    "route": "Air 2 -> Windows hotspot WLAN -> phone; phone relay -> laptop; AT&T Wi-Fi provides laptop backhaul",
+    "setting": "Second independent gesture timing collection; operator confirmed same OnePlus CPH2611 and Windows hotspot setup as previous gesture pair. Keep placement, wearer, lighting and motion matched between builds.",
+    "runs": [
+      {
+        "run_id": "r01-normal-01-phone",
+        "duration_s": 300.06299999996554,
+        "runtime": "phone",
+        "phone": "CPH2611",
+        "condition": "normal"
+      }
+    ],
+    "qualifying_runs": 1,
+    "qualifying_duration_s": 300.06299999996554
+  }
+]

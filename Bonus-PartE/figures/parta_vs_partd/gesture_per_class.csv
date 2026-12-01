@@ -1,0 +1,27 @@
+build,internal_label,label,precision,recall,f1,support
+Part A,open_palm,Stop,1.0,1.0,1.0,32
+Part A,closed_fist,Closed Fist,1.0,0.967741935483871,0.9836065573770492,31
+Part A,thumbs_up,Thumbs Up,1.0,1.0,1.0,32
+Part A,thumbs_down,Thumbs Down,1.0,1.0,1.0,32
+Part A,peace,Peace,1.0,1.0,1.0,33
+Part A,pointing_up,Pointing Up,1.0,1.0,1.0,32
+Part A,ok_sign,Ok Sign,1.0,1.0,1.0,34
+Part A,rock_horns,Rock Horns,1.0,1.0,1.0,33
+Part A,i_love_you,I Love You,1.0,1.0,1.0,32
+Part A,three_fingers,Three Fingers,1.0,1.0,1.0,33
+Part A,four_fingers,Four Fingers,1.0,1.0,1.0,33
+Part A,unknown,Unknown,1.0,1.0,1.0,33
+Part A,no_hand,No Hand,0.9714285714285714,1.0,0.9855072463768115,34
+Part D,open_palm,Stop,1.0,1.0,1.0,36
+Part D,closed_fist,Closed Fist,1.0,1.0,1.0,34
+Part D,thumbs_up,Thumbs Up,1.0,1.0,1.0,35
+Part D,thumbs_down,Thumbs Down,1.0,1.0,1.0,33
+Part D,peace,Peace,1.0,1.0,1.0,35
+Part D,pointing_up,Pointing Up,1.0,1.0,1.0,35
+Part D,ok_sign,Ok Sign,0.972972972972973,1.0,0.9863013698630138,36
+Part D,rock_horns,Rock Horns,1.0,0.6944444444444444,0.819672131147541,36
+Part D,i_love_you,I Love You,1.0,1.0,1.0,35
+Part D,three_fingers,Three Fingers,1.0,1.0,1.0,34
+Part D,four_fingers,Four Fingers,1.0,1.0,1.0,34
+Part D,unknown,Unknown,0.725,0.8529411764705882,0.7837837837837837,34
+Part D,no_hand,No Hand,0.9024390243902439,1.0,0.9487179487179488,37

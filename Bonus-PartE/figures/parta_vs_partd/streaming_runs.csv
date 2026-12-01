@@ -1,0 +1,23 @@
+root,run_id,build,topology,recognition,condition,rendered_fps,status_window_s,phone_ssid_after_run,glasses_ssid_after_run,malformed_jsonl_records,excluded_from_medians,exclusion_reason
+data\attwifi-PartA,r01-normal-01-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,normal,8.346803221906793,147.2,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartA,r01-wifi-07-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,3.3893249820365776,147.5,GAVINPURDUE 7734,GAVINPURDUE 7734,1,False,
+data\attwifi-PartA,r01-wifi-02-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,5.785410173358594,147.3,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartA,r01-wifi-03-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,5.142397033648869,147.8,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartA,r01-wifi-04-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,3.3795476292269795,147.4,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartA,r01-normal-02-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,normal,8.484339210929347,147.6,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartA,r01-wifi-01-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,3.414911781445646,147.6,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartA,r01-wifi-08-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,5.10261470657409,97.8,attwifi,GAVINPURDUE 7734,0,True,"Part A: phone ended on attwifi, glasses on GAVINPURDUE 7734"
+data\attwifi-PartA,r01-wifi-05-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,8.503312640200324,57.5,PAL3.0,GAVINPURDUE 7734,0,True,"Part A: phone ended on PAL3.0, glasses on GAVINPURDUE 7734"
+data\attwifi-PartA,r01-wifi-06-none,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,4.198821335728772,146.9,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-normal-01-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,normal,12.942220776668767,147.6,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-wifi-07-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,10.247287681610347,147.8,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-wifi-02-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,9.393467699004724,148.4,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-wifi-03-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,6.251437695357428,147.8,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-wifi-04-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,7.752668344616876,148.6,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-normal-02-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,normal,11.438051754486537,148.3,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-wifi-01-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,10.402627747113202,147.7,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\attwifi-PartD,r01-wifi-08-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,9.379606962684448,147.9,GAVINPURDUE 7734,GAVINPURDUE 7734,0,True,"Part A: phone ended on attwifi, glasses on GAVINPURDUE 7734"
+data\attwifi-PartD,r01-wifi-05-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,9.744387341087368,147.9,GAVINPURDUE 7734,GAVINPURDUE 7734,0,True,"Part A: phone ended on PAL3.0, glasses on GAVINPURDUE 7734"
+data\attwifi-PartD,r01-wifi-06-none,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),off,wifi,8.638146431382575,148.6,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,
+data\gesture-PartA,r01-normal-01-phone,Part A,Laptop hotspot (AT&T Wi-Fi backhaul),on,normal,8.487978162258715,297.8,GAVINPURDUE 7734,GAVINPURDUE 7734,1,False,
+data\gesture-PartD,r01-normal-01-phone,Part D,Laptop hotspot (AT&T Wi-Fi backhaul),on,normal,29.7625439609117,298.0,GAVINPURDUE 7734,GAVINPURDUE 7734,0,False,

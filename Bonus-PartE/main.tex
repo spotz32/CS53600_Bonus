@@ -1,0 +1,408 @@
+\documentclass[sigconf,10pt]{acmart}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{subcaption}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
+
+\setcopyright{none}
+\settopmatter{printacmref=false,printccs=false,printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[CS 536 Bonus Project]{CS 536 Bonus Project}{Fall 2026}{Purdue University}
+
+\graphicspath{{figures/final/}}
+
+\title{A Resilient Smart-Glasses Video Pipeline with On-Phone Gesture Recognition}
+
+\author{Gavin Matoush}
+\authornote{PUID: 034350285. Individual project.}
+\affiliation{%
+  \institution{Purdue University}
+  \city{West Lafayette}
+  \state{Indiana}
+  \country{USA}}
+
+\begin{document}
+
+\begin{abstract}
+We built an end-to-end application that streams first-person video from INMO Air~2
+smart glasses through an Android phone to a laptop and recognizes eleven static hand
+gestures on the phone.  The system uses a bounded-latency JPEG pipeline, MediaPipe
+hand landmarks, a 400-tree random forest, confidence rejection, and temporal
+smoothing.  On a 1,633-frame session held out from the final training protocol, the recognition recipe achieved
+0.965 macro F1 across the eleven gestures, although evaluation across five different
+recording settings ranged from 0.761 to 0.926 and involved only one participant.
+Field measurements exposed a more serious systems failure: after the glasses lost
+Wi-Fi, the original receiver could remain blocked on a half-open TCP connection and
+never display the reconnecting sender.  We therefore added bidirectional
+acknowledgements, heartbeats, bounded in-flight frames, connection takeover, and
+faster reconnection.  In matched 210-second runs, the enhanced pipeline increased
+the median rendered rate from 8.83 to 30.48 frames/s.  During phone Wi-Fi outages it
+recovered after 4.58 seconds rather than 10.11 seconds, while recovering after all
+nine outages in both builds.  Additional streaming-only comparisons used a second
+phone on the laptop hotspot (with AT\&T Wi-Fi as its uplink) and on an iPhone hotspot.  Two independent pairs of gesture captures measured
+inference p50 falling by 12 ms between builds (67 to 55 and 71 to 59 ms).  These results show that application-level liveness and
+fresh-frame policies matter as much as nominal link throughput for interactive
+wearable video.
+\end{abstract}
+
+\keywords{smart glasses, mobile video streaming, gesture recognition, resilience}
+
+\maketitle
+
+\section{Introduction}
+Smart glasses offer a natural first-person camera, but an interactive application
+must coordinate a resource-constrained glasses device, a phone, and a wireless link.
+High average throughput alone is insufficient: a stale TCP connection can freeze the
+display, queued frames can increase latency, and recognition can flicker when the
+view is blurred or partially occluded.
+
+This project makes three contributions.  First, it implements a complete live-video
+path from INMO Air~2 glasses to an Android phone and a browser.  Second, it adds an
+on-phone recognizer for eleven gestures with explicit unknown and no-hand behavior.
+Third, it uses field traces to identify and repair a transport liveness failure.  The
+enhanced transport improves both steady-state frame rate and recovery after a network
+interruption.  All experiments retain raw device events and derive their plots from
+the same analysis pipeline.
+
+\section{System Design}
+Figure~\ref{fig:architecture} summarizes the data path.  The glasses capture NV21
+camera frames, encode JPEG records, and send them over TCP.  The phone decodes only
+the newest available frame for display, runs gesture recognition, and exposes the
+latest JPEG as an MJPEG browser stream.  Keeping a single replaceable frame at each
+slow stage prevents an inference or browser client from creating an unbounded queue.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox{0.92\columnwidth}{\centering
+  INMO Air 2 camera $\rightarrow$ JPEG/TCP sender $\rightarrow$ Android phone\\
+  $\searrow$ phone display and gesture recognition\\
+  $\searrow$ latest-frame MJPEG relay $\rightarrow$ laptop browser}}
+  \caption{End-to-end architecture.  The phone is the transport receiver, display,
+  recognition device, and browser relay.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Baseline streaming}
+The baseline sender uses adaptive JPEG quality and reconnects after socket errors.
+The phone displays frames and serves the newest encoded image over HTTP.  Camera,
+socket, decode, display, and endpoint events are timestamped in CSV logs.  The
+browser relay is deliberately decoupled from the device connection so a slow browser
+does not block reception from the glasses.
+
+\subsection{Gesture recognition}
+We use MediaPipe Hand Landmarker~\cite{mediapipe-hands} to extract 21 three-dimensional
+landmarks.  Features translate the wrist to the origin, normalize by palm size,
+rotate the wrist--middle-MCP axis, and reflect left hands into a common geometry.
+Image-relative palm and thumb directions are retained so normalization does not erase
+the difference between thumbs up and thumbs down.  A 400-tree random
+forest~\cite{breiman2001random} predicts
+Stop, closed fist, thumbs up/down, peace, pointing, OK, rock horns, I-love-you,
+three fingers, or four fingers.  Predictions below a 0.55 model-score threshold are
+rejected as unknown; a short temporal window stabilizes the displayed label.
+
+Recognition executes locally on the Android phone
+and can be enabled or paused from the phone or by triple-tapping the
+glasses.  This placement keeps the feature available even when the laptop relay is
+slow or disconnected.
+
+\section{Evaluation Methodology}
+\subsection{Recognition protocol}
+The dataset contains six sessions from one participant, with both
+hands, multiple settings, and synthetic mirror, exposure, and $\pm5^\circ$ rotation
+derivatives.  Derivatives of a held-out session never enter training, and only real
+frames are scored.  Five rotating validation folds selected the 0.55 rejection
+threshold.  A final model trained on sessions s02--s06 was evaluated once on the
+1,633 real frames in s01.  The repository records earlier exploratory inspection
+of s01 before this protocol; consequently, it is a protocol-held-out session,
+not a pristine, never-inspected test set.  A separate paired study repeated five held-out-session
+folds for five random-forest seeds, comparing original-only training with augmented
+training; repeated seeds estimate model randomness rather than independent users.
+
+\subsection{Streaming and disruption protocol}
+The original streaming runs last 210 seconds; the newer OnePlus runs on the laptop
+hotspot and on the iPhone hotspot last 150 seconds.  Normal runs measure delivered and rendered
+frame rate, payload throughput, inter-frame gaps, encode time, and
+receive-to-display latency.  Disruption runs disable phone or glasses Wi-Fi for five
+seconds at 60, 80, and 100 seconds.  The Part~D comparison replays the same run IDs
+and fault schedules against the baseline so that recovery is paired by outage.
+
+The field study uses two Wi-Fi networks in three capture contexts.  The laptop's
+Windows hotspot carried the original Pixel~5 capture (Ethernet backhaul) and, on a
+later day, the OnePlus streaming and gesture captures (AT\&T Wi-Fi backhaul).  The
+campus iPhone hotspot is the second network.  The original capture contains 40
+completed runs (20 normal and 20 Wi-Fi disruption runs),
+split evenly between inference off and background inference on.  These are
+streaming measurements, not prompted gesture-accuracy trials.  Its matched
+Part~A/Part~D comparison uses only inference-off runs: ten normal and three
+phone-disruption runs per build.  The OnePlus laptop-hotspot and iPhone-hotspot
+contexts each
+contribute ten newer streaming-only runs per build, with recognition disabled:
+two normal, three glasses-outage, three phone-outage, and two both-device-outage
+runs.  We use only the explicitly matched iPhone pair in the comparison, without
+pooling an earlier standalone iPhone Part~A capture.  The OnePlus laptop-hotspot
+captures (folders \texttt{attwifi}) were labeled ``AT\&T Wi-Fi''; device logs and
+\texttt{network-continuation.json} show the hotspot.
+
+For baseline Part~A coverage alone, the original, OnePlus laptop-hotspot, and
+matched iPhone captures provide 40, 10, and 10 qualifying runs, totaling 190.2 minutes.
+Completion receipts and measured durations establish these counts; plans and
+partial attempts do not.  The original capture's location and wearer motion
+were not recorded precisely, so it must not be counted as multiple physical
+locations.  The iPhone capture explicitly records a campus-building setting.
+Results are medians per run unless stated otherwise.  A stall metric based
+only on gaps between received frames misses a freeze that continues to the end of a
+run, so recovery counts and total delivered frames are also reported.
+
+\subsection{Phone and network diversity}
+The original measurements and the 13-run enhanced replay used a Google Pixel~5.
+The OnePlus laptop-hotspot, iPhone-hotspot, and separate gesture captures used a OnePlus CPH2611
+running Android~14.  Capture metadata records the phone model, OS, code revision,
+and recognition-model hash.  Testing two phone platforms is a strength: it
+exercises decoding, display, scheduling, and inference beyond a single receiver
+device and shows the enhancement operating in multiple hardware/network contexts.
+Within each reported A/D pair, the phone and intended setting are held fixed.
+Across contexts, both phone and network change, so the data support deployment
+diversity rather than an isolated ranking of phone hardware.
+
+The video remains on local Wi-Fi in every capture.  Ethernet and AT\&T Wi-Fi (the
+laptop hotspot's two uplinks) and cellular 5G (the iPhone's) are backhaul
+descriptions, not measured wide-area video paths.  PAL3.0 feasibility checks found that the tested devices
+could reach the Internet but not each other; the observations are consistent with
+client isolation.  There are no successful PAL3.0 streaming runs, and this study
+does not claim a measured video path across the cellular network.
+
+\subsection{Separate live inference comparison}
+Four 300-second captures, two independent runs per build, enable recognition on the
+OnePlus with the same laptop hotspot and AT\&T backhaul as the OnePlus streaming
+runs.  Their purpose is to compare
+inference responsiveness under Part~A and Part~D while performing gestures.
+Each contains 26 verified prompt windows.  We report pipeline inference p50/p95
+and observed prediction rate separately from the recognition-off streaming
+experiments.  Run type, recognition state, and timing differ between the two groups,
+and there are only two gesture runs per build, so comparing them does not isolate
+inference overhead or establish statistical significance.
+
+\section{Results}
+\subsection{Recognition quality}
+The protocol-held-out s01 session reached 0.941 accuracy across eleven gestures plus unknown,
+0.965 macro F1 across the eleven known gestures, and 0.906 unknown rejection.  No
+false hand was reported in 77 no-hand frames.  Rock horns was the weakest known class
+(F1 0.893), primarily because it was rejected as unknown or confused with
+I-love-you.  Figure~\ref{fig:gesture} shows the complete confusion matrix.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{heldout_confusion_matrix.pdf}
+  \caption{Counts for the 1,633-frame s01 evaluation, generated directly from its
+  saved confusion-matrix CSV.  The single-setting
+  result is optimistic relative to rotating validation across settings.}
+  \label{fig:gesture}
+\end{figure}
+
+Generalization across settings was less consistent: rotating-validation macro F1 was
+0.872 overall, with fold scores from 0.761 to 0.926.  The short home-office session
+s06, added last, scored 0.839 when held out; adding it left s01 unchanged (0.965).
+In the paired five-seed study, augmentation improved mean pooled macro F1 from
+0.8143 to 0.8340, a mean paired gain of 0.0197.  Because every session came from one participant, none of these results
+establish performance for unseen users.
+
+\subsection{Baseline streaming behavior}
+Normal baseline runs delivered 8.84 frames/s at \SI{1.33}{Mbit/s}, with a median
+receive-to-display latency of \SI{10}{ms} and essentially no stalls.  Under disruption, however, the average could
+hide catastrophic behavior: after a glasses-side outage, zero of 24 scheduled
+outages recovered video.  The glasses reconnected, but the phone remained blocked on
+the previous half-open socket, leaving the new connection unread in the accept queue.
+Phone-side outages did recover, but median recovery after restoration was about
+\SI{10.1}{s}.
+
+\subsection{Part D: liveness and smoothness enhancement}
+Protocol version~3 adds phone-to-glasses acknowledgements and sender heartbeats.  The
+phone gives the newest connection ownership and applies a three-second read timeout.
+The sender declares the link dead after 2.5 seconds without an acknowledgement,
+limits the congestion window to three to five frames, and adapts using acknowledgement
+RTT, window saturation, and encode time.  Reconnect backoff is shortened, and a new
+640$\times$480, quality-60 tier targets 30 frames/s.  Deadline pacing replaces a
+fixed elapsed-time gate, while phone decoding runs on a newest-frame worker.
+
+\begin{table}[t]
+  \caption{Matched baseline and enhanced runs (median per 210-s run).}
+  \label{tab:partd}
+  \centering
+  \small
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Metric & Part A & Part D-v2 \\
+    \midrule
+    Normal rendered frames/s & 8.83 & \textbf{30.48} \\
+    Normal payload (Mbit/s) & 1.33 & 5.87 \\
+    Glasses uplink (Mbit/s) & 1.355 & 6.000 \\
+    Phone downlink (Mbit/s) & 1.337 & 5.901 \\
+    Interarrival jitter (ms) & 19.20 & 10.78 \\
+    Normal gap p95 (ms) & 141 & \textbf{48} \\
+    Receive--display p95 (ms) & 17.0 & 17.75 \\
+    Phone-outage rendered frames/s & 6.51 & \textbf{25.77} \\
+    Phone outages recovered & 9/9 & 9/9 \\
+    Recovery after restore p50 (s) & 10.11 & \textbf{4.58} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:partd} and Figure~\ref{fig:partd} report the matched comparison.  The
+enhancement more than tripled the steady-state rendered rate, while the median
+per-run 95th-percentile receive-to-display latency rose slightly from 17.0 to
+17.75 ms.  During phone Wi-Fi faults, it delivered
+approximately four times as many frames per second and cut median post-restoration
+recovery by 55\%.  The cost was higher payload traffic because the target rate rose
+from 10 to 30 frames/s.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{historic_comparison.pdf}
+  \caption{Matched replay of baseline and enhanced builds under normal operation and
+  scheduled phone Wi-Fi outages on Pixel~5, recognition off.  Recovery is measured
+  after Wi-Fi restoration; both builds recovered all nine phone outages.}
+  \label{fig:partd}
+\end{figure}
+
+\subsection{Streaming across the second phone and networks}
+The newer OnePlus experiments show that improvements are not confined to the
+Pixel~5 setup.  On the laptop hotspot with AT\&T backhaul, median normal rendered
+rate from the status-sampled summary rises from 8.42 to 12.19 frames/s.
+These two normal runs per build are shown separately from the outage runs
+in Figure~\ref{fig:attwifi}.  The status estimator divides the change in displayed
+frame count by the interval between the first and last valid status observations;
+it differs from device-log FPS measured over a whole run.  We retain that
+definition rather than mixing estimators within this comparison.  In Part~A runs
+r01-wifi-05 and r01-wifi-08 the phone ended on PAL3.0 or attwifi instead of the
+hotspot, so the video path no longer existed and the status window of r01-wifi-05
+covers only the minute before its first outage.  That matched pair is left out of
+the outage medians for both builds; over the remaining six matched outage runs the
+median rendered rate is 3.81 (A) versus 9.02 (D) frames/s.  Device-log analysis
+of the same captures, with one malformed record left out, shows 0 of 8 glasses
+outages recovered in Part~A (the lost record was one outage's start marker) versus
+9 of 9 in Part~D.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{attwifi_comparison.pdf}
+  \caption{OnePlus CPH2611 on the laptop hotspot (AT\&T Wi-Fi backhaul), recognition
+  off.  Normal and disruption runs remain separate; frame rates use the
+  status-sampled estimator.  Two normal and eight disruption runs were collected
+  per build; hollow markers are the matched pair left out because the Part~A phone
+  ended on another network.}
+  \label{fig:attwifi}
+\end{figure}
+
+On the campus iPhone hotspot, the median normal device-log rendered rate rises
+from 8.90 to 15.09 frames/s, and payload throughput rises from 2.17 to
+3.36 Mbit/s.  The normal p95 inter-frame gap falls from 200 to 130.5 ms;
+receive-to-display p95 rises from 21 to 22.5 ms.  Thus throughput and smoothness
+improve with a small display-latency tradeoff, not a universal latency reduction.
+More decisively, the baseline recovers after zero of nine glasses outages, while
+Part~D recovers after all nine.  Both builds recover after all nine phone outages;
+the median post-restoration recovery falls from 4.02 to 2.25 seconds.
+Table~\ref{tab:phones} summarizes the distinct deployment contexts.  Lower
+absolute rates on the OnePlus/network combinations than on the Pixel/hotspot
+combination do not identify the phone as the cause: radio conditions, phone,
+scene, and scheduling were not crossed in a controlled factorial experiment.
+
+\begin{table}[t]
+  \caption{Normal streaming, recognition off.  Each row is its own matched A/D
+  context; values must not be pooled as a phone benchmark.}
+  \label{tab:phones}
+  \centering\small
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Phone / network & Runs/build & A FPS & D FPS \\
+    \midrule
+    Pixel 5 / laptop hotspot (Ethernet) & 10 & 8.83 & 30.48 \\
+    OnePlus / laptop hotspot (AT\&T) & 2 & 8.42 & 12.19 \\
+    OnePlus / iPhone hotspot & 2 & 8.90 & 15.09 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Inference responsiveness with gestures}
+In the first pair of OnePlus gesture captures, inference p50 changes from 67 to
+55 ms (17.9\% lower) and p95 from 94 to 81 ms (13.8\% lower).  A second,
+independently recorded pair reproduces the direction: p50 71 to 59 ms (16.9\% lower)
+and p95 93 to 82 ms (11.8\% lower).  The observed prediction rate rises from 4.11
+to 4.48 Hz and from 4.01 to 4.35 Hz.
+Figure~\ref{fig:inference} presents these saved per-run timing summaries.
+This metric times recognition work on processed frames, not camera-to-result
+latency; prediction throughput also includes rate limiting, scheduling, and
+monitoring effects, so it is not simply the reciprocal of inference time.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{live_inference_latency.pdf}
+  \caption{Separate gesture-on runs on OnePlus, two independent 300-second runs
+  per build.  Lower observed inference p50/p95 is descriptive evidence, not a
+  significance test.}
+  \label{fig:inference}
+\end{figure}
+
+As secondary context, the prompt-scored summaries contain 424 and 454
+predictions with known-gesture macro F1 of 0.9985 and 0.9824 for A and D in the
+first pair, and 407 and 445 predictions with 0.9445 and 0.9156 in the second.
+Unknown rejection is 1.000 and 0.853, then 1.000 in both; no-hand correctness is
+1.000 in all four runs.
+These results are not evidence of improved accuracy, and repeated predictions
+within a held pose are correlated.  These live runs used the earlier five-session
+deployed model; the current deployed model adds s06.  Live results are separate
+from the s01 evaluation of the held-out training recipe.
+
+\section{Limitations and Lessons}
+The field study is strongest as a controlled comparison, not as a claim about all
+networks.  It covers two Wi-Fi networks (the laptop hotspot, used in two sessions
+with different uplinks, and an iPhone hotspot) and two Android phone models, with one
+participant.  Phone diversity strengthens deployment coverage, while additional
+controlled phone/network combinations and unseen-person
+measurements would be needed for broad external validity.  Capture-to-display latency is available only when cross-device
+clock uncertainty is acceptable; receive-to-display latency does not include camera
+capture and transmission.  MJPEG is simple and browser-compatible but consumes
+\SI{5.87}{Mbit/s} at the 30-frame/s tier.  H.264 could reduce traffic, but introduces
+encoder compatibility, inter-frame dependencies, and browser integration costs.
+
+Directional interface counters are collected separately for glasses uplink and
+phone downlink/uplink; they include non-video traffic, and glasses counters can
+reset during Wi-Fi toggles.  We therefore use JPEG payload throughput for robust
+cross-build comparisons and do not substitute it for missing directional data.
+Retry counts are not directly comparable because Part~D retries faster; outage
+recovery counts are the relevant failure measure.  There are no controlled
+packet-loss results because the required external loss injector was not configured.
+
+Raw captures were never edited.  The laptop-hotspot streaming and gesture comparison summaries disclose
+one malformed JSONL record in the streaming Part~A capture and one in gesture Part~A;
+the analysis leaves those unreadable records out and lists them.  The strict
+field audit reports an unreadable gesture event file as unresolved rather than
+certifying label coverage from only its readable records.  Missing original
+gesture labels cannot support an accuracy claim for the original streaming study.
+
+Three engineering lessons generalized beyond this implementation.  First, TCP
+reliability does not provide timely application liveness when radios disappear and
+connections become half-open.  Second, interactive pipelines should drop obsolete
+work at explicit one-frame boundaries.  Third, recognition accuracy must be split by
+session and participant; a high frame-level score from one convenient setting can
+mask brittle generalization.
+
+\section{Demo Plan and Conclusion}
+The in-class demonstration shows the live glasses-to-phone-to-browser stream, all
+eleven gestures, unknown and no-hand behavior, and pause/resume control.  A brief
+network interruption optionally demonstrates Part~D reconnection.  The prepared
+slides show the existing measurement evidence if classroom connectivity fails;
+a fallback video still needs to be recorded during the physical rehearsal.
+
+The completed system combines wearable video, mobile inference, measurement, and a
+trace-driven transport redesign.  Its strongest result is not merely a higher frame
+rate, but removal of a failure mode that could leave video frozen indefinitely.
+Future work should evaluate new users and genuinely different network routes, then
+compare MJPEG with a hardware H.264 implementation under controlled congestion.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

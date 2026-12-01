@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-24",
+  "network": "PAL3.0 (Purdue WPA2-Enterprise), campus building",
+  "question": "Can the glasses -> phone -> laptop stream run over PAL3.0?",
+  "devices": {
+    "phone": {"model": "OnePlus CPH2611", "ssid": "PAL3.0", "ipv4": "10.184.89.167/17", "band": "6 GHz (6295 MHz)", "rssi_dbm": -64,
+              "listening": ["*:5000 (glasses stream)", "*:8081 (relay/status)"]},
+    "laptop": {"ssid": "PAL3.0", "ipv4": "10.184.13.109/17", "band": "6 GHz"},
+    "glasses": {"note": "PAL3.0 profile saved (PEAP/MSCHAPv2) but not connected at test time; not needed for the result below"}
+  },
+  "tests": [
+    {"test": "laptop -> phone TCP 8081", "result": "failed"},
+    {"test": "laptop -> phone ICMP ping", "result": "failed"},
+    {"test": "phone -> laptop ICMP ping (3 packets)", "result": "0 received, 100% loss, host unreachable errors"},
+    {"test": "phone -> 8.8.8.8 ICMP ping", "result": "ok, 28 ms"}
+  ],
+  "conclusion": "PAL3.0 isolates wireless clients: devices reach the internet but not each other, even on the same /17 subnet. The Air 2 cannot connect to the phone's stream port, so no Part A or Part D runs are possible over PAL3.0. Local streaming requires a network without client isolation (laptop or iPhone hotspot, home router)."
+}

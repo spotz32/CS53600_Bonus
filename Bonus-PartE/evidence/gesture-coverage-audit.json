@@ -1,0 +1,32 @@
+{
+  "completed_runs_per_scenario": {
+    "attwifi_gesture_validation": 2
+  },
+  "observed_network_labels": [
+    "AT&T Wi-Fi backhaul via Windows hotspot"
+  ],
+  "qualifying_duration_s": 600.2820000000065,
+  "more_than_one_hour": false,
+  "multiple_scenarios_with_10_runs_each": false,
+  "multiple_networks": false,
+  "incomplete_slots": [],
+  "runs_missing_device_csv": [],
+  "inference_runs_missing_full_verified_label_coverage": [],
+  "recognition_event_files_unreadable": [
+    {
+      "run": "C:\\Users\\gmato\\Desktop\\CS53600\\Bonus\\data\\gesture-PartA\\raw\\r01-normal-01-phone",
+      "error": "C:\\Users\\gmato\\Desktop\\CS53600\\Bonus\\data\\gesture-PartA\\raw\\r01-normal-01-phone\\events.jsonl:848: Extra data: line 1 column 3 (char 2)"
+    }
+  ],
+  "recognition_label_check_complete": false,
+  "recognition_scope": [
+    "C:\\Users\\gmato\\Desktop\\CS53600\\Bonus\\data\\gesture-PartA",
+    "C:\\Users\\gmato\\Desktop\\CS53600\\Bonus\\data\\gesture-PartD"
+  ],
+  "manual_review_required": [
+    "Verify physical contexts against capture notes; network labels alone do not prove location diversity.",
+    "Describe the original glasses-to-phone hop as Wi-Fi; Ethernet is the laptop backhaul.",
+    "Review trace validity, clock uncertainty, loss injector location/counters, figures and limitations.",
+    "Publish the final code with BONUS-PartC only after field evaluation is complete."
+  ]
+}

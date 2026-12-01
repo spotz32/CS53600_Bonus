@@ -66,13 +66,9 @@ commands below call them `GLASSES_SERIAL` and `PHONE_SERIAL`.
 ### 1.3 Get the trained gesture model (needed only for on-phone recognition)
 
 Streaming works without this step. The phone's gesture model,
-`gesture_forest.bin` (107 MB), is too large for a Git repository, so it is attached
-to the **`BONUS-PartB`** GitHub release:
-
-https://github.com/spotz32/CS53600_Bonus/releases/tag/BONUS-PartB
-
-Download `gesture_forest.bin` (in a browser while signed in, since the repository is
-private) and put it at:
+`gesture_forest.bin` (107 MB), is a custom model that is too large for the Git
+repository, so it is provided in the submitted **`Bonus-PartB.zip`**, at
+`Bonus-PartB/partA/phone-receiver/src/main/assets/gesture_forest.bin`. Copy it to:
 
 ```text
 Bonus-PartA/phone-receiver/src/main/assets/gesture_forest.bin
@@ -183,7 +179,7 @@ On Windows these scripts do all of Section 1 for you: they find both devices, re
 phone's IP, build, install, start both apps in the right order, wait for the first
 camera frame and open the laptop page. They expect Android Studio in
 `C:\Program Files\Android\Android Studio` and the SDK in `%LOCALAPPDATA%\Android\Sdk`
-(the defaults). Device preparation (Section 1.2) and the model download (Section 1.3)
+(the defaults). Device preparation (Section 1.2) and copying the model from `Bonus-PartB.zip` (Section 1.3)
 are still manual.
 
 If PowerShell refuses to run scripts, run this once:
@@ -231,7 +227,7 @@ Bonus-PartA/
 │   │   ├── PhoneGestureRecognizer.java    MediaPipe hands + gesture forest on the phone
 │   │   └── LatestFrame.java, RecognitionControl.java, SessionLogger.java
 │   └── src/main/assets/     hand_landmarker.task, gesture_model_metadata.json,
-│                            gesture_forest.bin (download, Section 1.3)
+│                            gesture_forest.bin (from Bonus-PartB.zip, Section 1.3)
 ├── stream-common/           code shared by both apps
 │   └── src/main/java/.../protocol/  StreamProtocol (frame format), GestureForest, TapSequence
 └── gradlew, gradlew.bat, gradle/, *.gradle.kts   Gradle wrapper and build files

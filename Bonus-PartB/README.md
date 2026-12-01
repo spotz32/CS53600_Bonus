@@ -43,15 +43,12 @@ accept the debugging prompt.
 Check with `adb devices -l`: both must say `device` (the glasses show `model:Air2`). The
 steps below call the serials `GLASSES_SERIAL` and `PHONE_SERIAL`.
 
-### 1.3 Download the trained models
+### 1.3 The trained models
 
-The trained models are too large for Git, so they are attached to the **`BONUS-PartB`**
-GitHub release: https://github.com/spotz32/CS53600_Bonus/releases/tag/BONUS-PartB
-(download in a browser while signed in; the repository is private).
-
-**Submitted ZIP:** these are custom models trained for this project and are too large
-for the Git repository, so the submitted `Bonus-PartB.zip` already contains all three
-files below at their target paths. If you are using the ZIP, skip this download step.
+These are custom models trained for this project and are too large for the Git
+repository, so they are provided in the submitted **`Bonus-PartB.zip`**, which already
+contains all three files below at their target paths. If you are working from a Git
+clone instead, copy them from the ZIP to the same paths.
 
 | File | Put it at | Needed for | SHA-256 |
 |---|---|---|---|
@@ -170,7 +167,7 @@ rotation copies: `scripts\augment_sessions.py --source s07 --mode exposure` (the
 ## 2. Optional: PowerShell scripts for Windows
 
 These do Section 1 for you on Windows (default Android Studio and SDK locations).
-Device preparation and the model download are still manual. If PowerShell refuses to
+Device preparation and copying the models from the ZIP are still manual. If PowerShell refuses to
 run scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ```powershell
@@ -195,7 +192,7 @@ Bonus-PartB/
 ├── Install-PartB.ps1          (optional) Python + Android install
 ├── pyproject.toml, requirements.txt, requirements-lock.txt   Python package and pinned versions
 ├── partA/                     full copy of the Part A apps (see Bonus-PartA) with recognition built in
-│   └── phone-receiver/src/main/assets/   gesture_forest.bin (download), gesture_model_metadata.json
+│   └── phone-receiver/src/main/assets/   gesture_forest.bin (in the ZIP), gesture_model_metadata.json
 ├── src/gesture_app/
 │   ├── landmarker.py          MediaPipe hand landmarks
 │   ├── features.py            canonical hand features
@@ -211,7 +208,7 @@ Bonus-PartB/
 │   ├── export_android.py                       export the forest to the phone app
 │   ├── validate_demo.py                        record a 90 s demo trace
 │   └── Setup-PartB.ps1, Start-PartB.ps1        (optional) Windows helpers
-├── models/                    hand_landmarker.task; gesture_classifier*.joblib (download)
+├── models/                    hand_landmarker.task; gesture_classifier*.joblib (in the ZIP)
 ├── experiments/s06-home-office/   home-office session experiment and results
 ├── reports/generated/         held-out evaluation outputs (created by evaluate.py)
 ├── data/raw/                  recorded landmark data (not in Git)

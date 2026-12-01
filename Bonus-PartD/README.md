@@ -49,10 +49,10 @@ commands below call the serials `GLASSES_SERIAL` and `PHONE_SERIAL`.
 
 ### 1.3 Get the trained gesture model (only for recognition)
 
-Streaming works without it. For on-phone gesture recognition, download
-`gesture_forest.bin` (107 MB) from the
-[`BONUS-PartB` release](https://github.com/spotz32/CS53600_Bonus/releases/tag/BONUS-PartB)
-(in a browser while signed in; the repository is private) and put it in
+Streaming works without it. For on-phone gesture recognition, copy
+`gesture_forest.bin` (107 MB, a custom model too large for Git) from the submitted
+`Bonus-PartB.zip` (`Bonus-PartB/partA/phone-receiver/src/main/assets/gesture_forest.bin`)
+and put it in
 `phone-receiver/src/main/assets/` (and in `partA/phone-receiver/src/main/assets/` for
 recognition-on comparisons). SHA-256:
 `894b09b45a95ceb246a8286432f77e776758d2c5872ecb1ecb42540f75b52ae2`.
@@ -182,7 +182,7 @@ For gesture-timing pairs, plan one 300 s run per build with
 
 These automate Section 1 on Windows (default Android Studio and SDK locations): device
 detection, phone IP, build, install, start order, and switching builds between the A
-and D blocks. Device preparation and the model download are still manual. If PowerShell
+and D blocks. Device preparation and copying the model from `Bonus-PartB.zip` are still manual. If PowerShell
 refuses to run scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ```powershell
@@ -227,7 +227,7 @@ Bonus-PartD/
 │   │   ├── MainActivity.java    newest-frame decode thread, Wi-Fi lock, truthful status
 │   │   ├── RelayHttpServer.java laptop MJPEG relay and extended /status
 │   │   └── PhoneGestureRecognizer.java, LatestFrame.java, RecognitionControl.java, SessionLogger.java
-│   ├── src/main/assets/         gesture model files (gesture_forest.bin: download)
+│   ├── src/main/assets/         gesture model files (gesture_forest.bin: from Bonus-PartB.zip)
 │   └── src/test/java/.../StreamReceiverTakeoverTest.java
 ├── stream-common/
 │   ├── src/main/java/.../protocol/StreamProtocol.java   protocol v3: FRAME, HEARTBEAT, ACK

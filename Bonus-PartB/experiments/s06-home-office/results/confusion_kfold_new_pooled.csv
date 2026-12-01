@@ -1,0 +1,13 @@
+,open_palm,closed_fist,thumbs_up,thumbs_down,peace,pointing_up,ok_sign,rock_horns,i_love_you,three_fingers,four_fingers,unknown
+open_palm,510,0,0,0,0,0,0,0,0,1,5,91
+closed_fist,0,450,0,0,0,1,0,0,0,0,0,95
+thumbs_up,0,0,494,0,0,0,0,0,0,0,0,82
+thumbs_down,0,0,4,501,0,0,0,0,0,0,0,51
+peace,0,0,0,0,486,1,0,0,0,8,0,68
+pointing_up,0,13,0,0,1,484,0,2,2,1,0,86
+ok_sign,0,0,0,0,0,0,531,0,0,0,2,66
+rock_horns,0,0,1,0,0,3,0,412,17,0,0,130
+i_love_you,0,0,0,0,0,3,0,34,404,0,0,172
+three_fingers,0,0,1,0,11,0,26,0,0,411,8,142
+four_fingers,4,0,0,0,1,0,2,0,0,1,418,195
+unknown,0,2,6,3,5,3,0,4,0,2,21,486

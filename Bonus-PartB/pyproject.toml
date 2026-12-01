@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cs536-smartglass-gestures"
+version = "0.1.0"
+description = "Part B hand-gesture recognition over the Part A INMO Air 2 stream"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "Flask>=3.1,<4",
+    "joblib>=1.4,<2",
+    "mediapipe==0.10.33",
+    "numpy>=1.26,<3",
+    "opencv-contrib-python==5.0.0.93",
+    "requests>=2.32,<3",
+    "scikit-learn>=1.6,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+smartglass-gestures = "gesture_app.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

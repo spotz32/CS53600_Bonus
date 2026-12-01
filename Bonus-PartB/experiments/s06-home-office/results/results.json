@@ -1,0 +1,1364 @@
+{
+  "created_utc": "2026-11-25T05:56:34.398401+00:00",
+  "threshold": 0.55,
+  "rows_total": 67508,
+  "rows_real": 8597,
+  "s06_real_frames_by_label": {
+    "closed_fist": 29,
+    "four_fingers": 57,
+    "i_love_you": 29,
+    "ok_sign": 29,
+    "open_palm": 28,
+    "peace": 28,
+    "pointing_up": 56,
+    "rock_horns": 56,
+    "three_fingers": 50,
+    "thumbs_down": 57,
+    "thumbs_up": 29,
+    "unknown": 41
+  },
+  "s06_synthetic_frames": 3399,
+  "train_seconds": {
+    "kfold_old_heldout_s02": 228.1,
+    "kfold_old_heldout_s03": 216.6,
+    "kfold_old_heldout_s04": 257.2,
+    "kfold_old_heldout_s05": 214.8,
+    "kfold_new_heldout_s02": 243.4,
+    "kfold_new_heldout_s03": 240.2,
+    "kfold_new_heldout_s04": 291.2,
+    "kfold_new_heldout_s05": 265.3,
+    "kfold_new_heldout_s06": 319.8,
+    "E1_old": 376.2,
+    "E1_new_noaug": 371.2,
+    "E1_new": 371.6,
+    "E2_old": 306.2,
+    "E2_new": 319.6
+  },
+  "kfold_old_heldout_s02": {
+    "frames": 1544,
+    "accuracy": 0.7409,
+    "macro_f1_11_gestures": 0.8206,
+    "macro_f1_all_12": 0.7794,
+    "unknown_rejection_rate": 0.9076,
+    "known_false_rejection_rate": 0.2554,
+    "per_class": {
+      "open_palm": {
+        "precision": 0.991,
+        "recall": 0.811,
+        "f1": 0.892,
+        "support": 143
+      },
+      "closed_fist": {
+        "precision": 0.985,
+        "recall": 0.52,
+        "f1": 0.68,
+        "support": 127
+      },
+      "thumbs_up": {
+        "precision": 0.988,
+        "recall": 0.607,
+        "f1": 0.752,
+        "support": 140
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.717,
+        "f1": 0.835,
+        "support": 106
+      },
+      "peace": {
+        "precision": 0.992,
+        "recall": 0.895,
+        "f1": 0.941,
+        "support": 133
+      },
+      "pointing_up": {
+        "precision": 0.984,
+        "recall": 0.92,
+        "f1": 0.951,
+        "support": 138
+      },
+      "ok_sign": {
+        "precision": 1.0,
+        "recall": 0.664,
+        "f1": 0.798,
+        "support": 128
+      },
+      "rock_horns": {
+        "precision": 0.811,
+        "recall": 0.973,
+        "f1": 0.884,
+        "support": 110
+      },
+      "i_love_you": {
+        "precision": 1.0,
+        "recall": 0.468,
+        "f1": 0.637,
+        "support": 139
+      },
+      "three_fingers": {
+        "precision": 0.97,
+        "recall": 0.955,
+        "f1": 0.962,
+        "support": 134
+      },
+      "four_fingers": {
+        "precision": 0.984,
+        "recall": 0.488,
+        "f1": 0.653,
+        "support": 127
+      },
+      "unknown": {
+        "precision": 0.229,
+        "recall": 0.908,
+        "f1": 0.365,
+        "support": 119
+      }
+    }
+  },
+  "kfold_old_heldout_s03": {
+    "frames": 1685,
+    "accuracy": 0.892,
+    "macro_f1_11_gestures": 0.9286,
+    "macro_f1_all_12": 0.8963,
+    "unknown_rejection_rate": 0.8731,
+    "known_false_rejection_rate": 0.0903,
+    "per_class": {
+      "open_palm": {
+        "precision": 1.0,
+        "recall": 0.987,
+        "f1": 0.993,
+        "support": 150
+      },
+      "closed_fist": {
+        "precision": 0.966,
+        "recall": 0.972,
+        "f1": 0.969,
+        "support": 145
+      },
+      "thumbs_up": {
+        "precision": 0.972,
+        "recall": 0.965,
+        "f1": 0.968,
+        "support": 143
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.976,
+        "f1": 0.988,
+        "support": 126
+      },
+      "peace": {
+        "precision": 0.949,
+        "recall": 0.909,
+        "f1": 0.929,
+        "support": 143
+      },
+      "pointing_up": {
+        "precision": 0.992,
+        "recall": 0.909,
+        "f1": 0.949,
+        "support": 132
+      },
+      "ok_sign": {
+        "precision": 1.0,
+        "recall": 0.993,
+        "f1": 0.997,
+        "support": 146
+      },
+      "rock_horns": {
+        "precision": 0.974,
+        "recall": 0.532,
+        "f1": 0.688,
+        "support": 141
+      },
+      "i_love_you": {
+        "precision": 0.947,
+        "recall": 0.947,
+        "f1": 0.947,
+        "support": 150
+      },
+      "three_fingers": {
+        "precision": 0.939,
+        "recall": 0.702,
+        "f1": 0.803,
+        "support": 131
+      },
+      "four_fingers": {
+        "precision": 0.936,
+        "recall": 0.917,
+        "f1": 0.926,
+        "support": 144
+      },
+      "unknown": {
+        "precision": 0.455,
+        "recall": 0.873,
+        "f1": 0.598,
+        "support": 134
+      }
+    }
+  },
+  "kfold_old_heldout_s04": {
+    "frames": 1550,
+    "accuracy": 0.6768,
+    "macro_f1_11_gestures": 0.7616,
+    "macro_f1_all_12": 0.7151,
+    "unknown_rejection_rate": 0.8105,
+    "known_false_rejection_rate": 0.2983,
+    "per_class": {
+      "open_palm": {
+        "precision": 0.979,
+        "recall": 0.653,
+        "f1": 0.783,
+        "support": 144
+      },
+      "closed_fist": {
+        "precision": 0.873,
+        "recall": 0.809,
+        "f1": 0.84,
+        "support": 110
+      },
+      "thumbs_up": {
+        "precision": 0.991,
+        "recall": 0.932,
+        "f1": 0.961,
+        "support": 118
+      },
+      "thumbs_down": {
+        "precision": 0.977,
+        "recall": 1.0,
+        "f1": 0.989,
+        "support": 129
+      },
+      "peace": {
+        "precision": 0.931,
+        "recall": 1.0,
+        "f1": 0.964,
+        "support": 122
+      },
+      "pointing_up": {
+        "precision": 0.919,
+        "recall": 0.54,
+        "f1": 0.68,
+        "support": 126
+      },
+      "ok_sign": {
+        "precision": 1.0,
+        "recall": 0.96,
+        "f1": 0.98,
+        "support": 150
+      },
+      "rock_horns": {
+        "precision": 0.845,
+        "recall": 0.55,
+        "f1": 0.667,
+        "support": 129
+      },
+      "i_love_you": {
+        "precision": 0.951,
+        "recall": 0.269,
+        "f1": 0.419,
+        "support": 145
+      },
+      "three_fingers": {
+        "precision": 0.966,
+        "recall": 0.392,
+        "f1": 0.557,
+        "support": 143
+      },
+      "four_fingers": {
+        "precision": 0.758,
+        "recall": 0.36,
+        "f1": 0.488,
+        "support": 139
+      },
+      "unknown": {
+        "precision": 0.151,
+        "recall": 0.811,
+        "f1": 0.254,
+        "support": 95
+      }
+    }
+  },
+  "kfold_old_heldout_s05": {
+    "frames": 1696,
+    "accuracy": 0.8962,
+    "macro_f1_11_gestures": 0.9285,
+    "macro_f1_all_12": 0.9055,
+    "unknown_rejection_rate": 0.979,
+    "known_false_rejection_rate": 0.0895,
+    "per_class": {
+      "open_palm": {
+        "precision": 1.0,
+        "recall": 0.951,
+        "f1": 0.975,
+        "support": 142
+      },
+      "closed_fist": {
+        "precision": 0.992,
+        "recall": 0.933,
+        "f1": 0.962,
+        "support": 135
+      },
+      "thumbs_up": {
+        "precision": 0.971,
+        "recall": 0.911,
+        "f1": 0.94,
+        "support": 146
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.87,
+        "f1": 0.93,
+        "support": 138
+      },
+      "peace": {
+        "precision": 0.97,
+        "recall": 0.715,
+        "f1": 0.824,
+        "support": 137
+      },
+      "pointing_up": {
+        "precision": 0.984,
+        "recall": 0.912,
+        "f1": 0.947,
+        "support": 137
+      },
+      "ok_sign": {
+        "precision": 0.97,
+        "recall": 0.897,
+        "f1": 0.932,
+        "support": 146
+      },
+      "rock_horns": {
+        "precision": 0.893,
+        "recall": 0.858,
+        "f1": 0.876,
+        "support": 127
+      },
+      "i_love_you": {
+        "precision": 0.957,
+        "recall": 0.9,
+        "f1": 0.928,
+        "support": 150
+      },
+      "three_fingers": {
+        "precision": 0.992,
+        "recall": 0.894,
+        "f1": 0.94,
+        "support": 141
+      },
+      "four_fingers": {
+        "precision": 0.979,
+        "recall": 0.922,
+        "f1": 0.95,
+        "support": 154
+      },
+      "unknown": {
+        "precision": 0.502,
+        "recall": 0.979,
+        "f1": 0.664,
+        "support": 143
+      }
+    }
+  },
+  "kfold_new_heldout_s02": {
+    "frames": 1544,
+    "accuracy": 0.7338,
+    "macro_f1_11_gestures": 0.8186,
+    "macro_f1_all_12": 0.7764,
+    "unknown_rejection_rate": 0.9076,
+    "known_false_rejection_rate": 0.2702,
+    "per_class": {
+      "open_palm": {
+        "precision": 0.992,
+        "recall": 0.846,
+        "f1": 0.913,
+        "support": 143
+      },
+      "closed_fist": {
+        "precision": 0.971,
+        "recall": 0.52,
+        "f1": 0.677,
+        "support": 127
+      },
+      "thumbs_up": {
+        "precision": 0.988,
+        "recall": 0.6,
+        "f1": 0.747,
+        "support": 140
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.708,
+        "f1": 0.829,
+        "support": 106
+      },
+      "peace": {
+        "precision": 0.991,
+        "recall": 0.789,
+        "f1": 0.879,
+        "support": 133
+      },
+      "pointing_up": {
+        "precision": 0.984,
+        "recall": 0.92,
+        "f1": 0.951,
+        "support": 138
+      },
+      "ok_sign": {
+        "precision": 1.0,
+        "recall": 0.672,
+        "f1": 0.804,
+        "support": 128
+      },
+      "rock_horns": {
+        "precision": 0.877,
+        "recall": 0.973,
+        "f1": 0.922,
+        "support": 110
+      },
+      "i_love_you": {
+        "precision": 1.0,
+        "recall": 0.46,
+        "f1": 0.631,
+        "support": 139
+      },
+      "three_fingers": {
+        "precision": 0.977,
+        "recall": 0.97,
+        "f1": 0.974,
+        "support": 134
+      },
+      "four_fingers": {
+        "precision": 0.984,
+        "recall": 0.472,
+        "f1": 0.638,
+        "support": 127
+      },
+      "unknown": {
+        "precision": 0.219,
+        "recall": 0.908,
+        "f1": 0.353,
+        "support": 119
+      }
+    }
+  },
+  "kfold_new_heldout_s03": {
+    "frames": 1685,
+    "accuracy": 0.8908,
+    "macro_f1_11_gestures": 0.9238,
+    "macro_f1_all_12": 0.8948,
+    "unknown_rejection_rate": 0.9179,
+    "known_false_rejection_rate": 0.0935,
+    "per_class": {
+      "open_palm": {
+        "precision": 1.0,
+        "recall": 0.987,
+        "f1": 0.993,
+        "support": 150
+      },
+      "closed_fist": {
+        "precision": 1.0,
+        "recall": 0.972,
+        "f1": 0.986,
+        "support": 145
+      },
+      "thumbs_up": {
+        "precision": 0.986,
+        "recall": 0.958,
+        "f1": 0.972,
+        "support": 143
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.976,
+        "f1": 0.988,
+        "support": 126
+      },
+      "peace": {
+        "precision": 0.956,
+        "recall": 0.909,
+        "f1": 0.932,
+        "support": 143
+      },
+      "pointing_up": {
+        "precision": 0.992,
+        "recall": 0.909,
+        "f1": 0.949,
+        "support": 132
+      },
+      "ok_sign": {
+        "precision": 1.0,
+        "recall": 0.993,
+        "f1": 0.997,
+        "support": 146
+      },
+      "rock_horns": {
+        "precision": 0.972,
+        "recall": 0.496,
+        "f1": 0.657,
+        "support": 141
+      },
+      "i_love_you": {
+        "precision": 0.927,
+        "recall": 0.933,
+        "f1": 0.93,
+        "support": 150
+      },
+      "three_fingers": {
+        "precision": 0.938,
+        "recall": 0.695,
+        "f1": 0.798,
+        "support": 131
+      },
+      "four_fingers": {
+        "precision": 0.924,
+        "recall": 0.924,
+        "f1": 0.924,
+        "support": 144
+      },
+      "unknown": {
+        "precision": 0.459,
+        "recall": 0.918,
+        "f1": 0.612,
+        "support": 134
+      }
+    }
+  },
+  "kfold_new_heldout_s04": {
+    "frames": 1550,
+    "accuracy": 0.6735,
+    "macro_f1_11_gestures": 0.7607,
+    "macro_f1_all_12": 0.714,
+    "unknown_rejection_rate": 0.8105,
+    "known_false_rejection_rate": 0.3052,
+    "per_class": {
+      "open_palm": {
+        "precision": 0.979,
+        "recall": 0.639,
+        "f1": 0.773,
+        "support": 144
+      },
+      "closed_fist": {
+        "precision": 0.88,
+        "recall": 0.8,
+        "f1": 0.838,
+        "support": 110
+      },
+      "thumbs_up": {
+        "precision": 0.991,
+        "recall": 0.932,
+        "f1": 0.961,
+        "support": 118
+      },
+      "thumbs_down": {
+        "precision": 0.977,
+        "recall": 1.0,
+        "f1": 0.989,
+        "support": 129
+      },
+      "peace": {
+        "precision": 0.946,
+        "recall": 1.0,
+        "f1": 0.972,
+        "support": 122
+      },
+      "pointing_up": {
+        "precision": 0.932,
+        "recall": 0.54,
+        "f1": 0.683,
+        "support": 126
+      },
+      "ok_sign": {
+        "precision": 1.0,
+        "recall": 0.953,
+        "f1": 0.976,
+        "support": 150
+      },
+      "rock_horns": {
+        "precision": 0.877,
+        "recall": 0.55,
+        "f1": 0.676,
+        "support": 129
+      },
+      "i_love_you": {
+        "precision": 0.974,
+        "recall": 0.255,
+        "f1": 0.404,
+        "support": 145
+      },
+      "three_fingers": {
+        "precision": 0.965,
+        "recall": 0.385,
+        "f1": 0.55,
+        "support": 143
+      },
+      "four_fingers": {
+        "precision": 0.732,
+        "recall": 0.374,
+        "f1": 0.495,
+        "support": 139
+      },
+      "unknown": {
+        "precision": 0.148,
+        "recall": 0.811,
+        "f1": 0.25,
+        "support": 95
+      }
+    }
+  },
+  "kfold_new_heldout_s05": {
+    "frames": 1696,
+    "accuracy": 0.8945,
+    "macro_f1_11_gestures": 0.926,
+    "macro_f1_all_12": 0.9044,
+    "unknown_rejection_rate": 1.0,
+    "known_false_rejection_rate": 0.0921,
+    "per_class": {
+      "open_palm": {
+        "precision": 1.0,
+        "recall": 0.951,
+        "f1": 0.975,
+        "support": 142
+      },
+      "closed_fist": {
+        "precision": 0.992,
+        "recall": 0.933,
+        "f1": 0.962,
+        "support": 135
+      },
+      "thumbs_up": {
+        "precision": 0.971,
+        "recall": 0.918,
+        "f1": 0.944,
+        "support": 146
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.87,
+        "f1": 0.93,
+        "support": 138
+      },
+      "peace": {
+        "precision": 0.962,
+        "recall": 0.737,
+        "f1": 0.835,
+        "support": 137
+      },
+      "pointing_up": {
+        "precision": 0.984,
+        "recall": 0.891,
+        "f1": 0.935,
+        "support": 137
+      },
+      "ok_sign": {
+        "precision": 0.985,
+        "recall": 0.877,
+        "f1": 0.928,
+        "support": 146
+      },
+      "rock_horns": {
+        "precision": 0.893,
+        "recall": 0.85,
+        "f1": 0.871,
+        "support": 127
+      },
+      "i_love_you": {
+        "precision": 0.964,
+        "recall": 0.893,
+        "f1": 0.927,
+        "support": 150
+      },
+      "three_fingers": {
+        "precision": 0.992,
+        "recall": 0.894,
+        "f1": 0.94,
+        "support": 141
+      },
+      "four_fingers": {
+        "precision": 0.972,
+        "recall": 0.909,
+        "f1": 0.94,
+        "support": 154
+      },
+      "unknown": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.667,
+        "support": 143
+      }
+    }
+  },
+  "kfold_new_heldout_s06": {
+    "frames": 489,
+    "accuracy": 0.8016,
+    "macro_f1_11_gestures": 0.8386,
+    "macro_f1_all_12": 0.8047,
+    "unknown_rejection_rate": 0.8537,
+    "known_false_rejection_rate": 0.1362,
+    "per_class": {
+      "open_palm": {
+        "precision": 0.933,
+        "recall": 0.5,
+        "f1": 0.651,
+        "support": 28
+      },
+      "closed_fist": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 29
+      },
+      "thumbs_up": {
+        "precision": 0.879,
+        "recall": 1.0,
+        "f1": 0.935,
+        "support": 29
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.947,
+        "f1": 0.973,
+        "support": 57
+      },
+      "peace": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 28
+      },
+      "pointing_up": {
+        "precision": 0.979,
+        "recall": 0.839,
+        "f1": 0.904,
+        "support": 56
+      },
+      "ok_sign": {
+        "precision": 0.527,
+        "recall": 1.0,
+        "f1": 0.69,
+        "support": 29
+      },
+      "rock_horns": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 56
+      },
+      "i_love_you": {
+        "precision": 0.935,
+        "recall": 1.0,
+        "f1": 0.967,
+        "support": 29
+      },
+      "three_fingers": {
+        "precision": 0.9,
+        "recall": 0.18,
+        "f1": 0.3,
+        "support": 50
+      },
+      "four_fingers": {
+        "precision": 0.971,
+        "recall": 0.579,
+        "f1": 0.725,
+        "support": 57
+      },
+      "unknown": {
+        "precision": 0.365,
+        "recall": 0.854,
+        "f1": 0.511,
+        "support": 41
+      }
+    }
+  },
+  "E1_old": {
+    "frames": 248,
+    "accuracy": 0.8145,
+    "macro_f1_11_gestures": 0.8365,
+    "macro_f1_all_12": 0.8093,
+    "unknown_rejection_rate": 0.8571,
+    "known_false_rejection_rate": 0.1013,
+    "per_class": {
+      "open_palm": {
+        "precision": 1.0,
+        "recall": 0.571,
+        "f1": 0.727,
+        "support": 14
+      },
+      "closed_fist": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "thumbs_up": {
+        "precision": 0.882,
+        "recall": 1.0,
+        "f1": 0.938,
+        "support": 15
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 29
+      },
+      "peace": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 14
+      },
+      "pointing_up": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.857,
+        "support": 28
+      },
+      "ok_sign": {
+        "precision": 0.455,
+        "recall": 1.0,
+        "f1": 0.625,
+        "support": 15
+      },
+      "rock_horns": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 28
+      },
+      "i_love_you": {
+        "precision": 0.882,
+        "recall": 1.0,
+        "f1": 0.938,
+        "support": 15
+      },
+      "three_fingers": {
+        "precision": 0.75,
+        "recall": 0.12,
+        "f1": 0.207,
+        "support": 25
+      },
+      "four_fingers": {
+        "precision": 1.0,
+        "recall": 0.724,
+        "f1": 0.84,
+        "support": 29
+      },
+      "unknown": {
+        "precision": 0.439,
+        "recall": 0.857,
+        "f1": 0.581,
+        "support": 21
+      }
+    }
+  },
+  "E1_new_noaug": {
+    "frames": 248,
+    "accuracy": 0.871,
+    "macro_f1_11_gestures": 0.9082,
+    "macro_f1_all_12": 0.8734,
+    "unknown_rejection_rate": 0.8095,
+    "known_false_rejection_rate": 0.0925,
+    "per_class": {
+      "open_palm": {
+        "precision": 1.0,
+        "recall": 0.929,
+        "f1": 0.963,
+        "support": 14
+      },
+      "closed_fist": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "thumbs_up": {
+        "precision": 0.882,
+        "recall": 1.0,
+        "f1": 0.938,
+        "support": 15
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 29
+      },
+      "peace": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 14
+      },
+      "pointing_up": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.857,
+        "support": 28
+      },
+      "ok_sign": {
+        "precision": 0.714,
+        "recall": 1.0,
+        "f1": 0.833,
+        "support": 15
+      },
+      "rock_horns": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 28
+      },
+      "i_love_you": {
+        "precision": 0.938,
+        "recall": 1.0,
+        "f1": 0.968,
+        "support": 15
+      },
+      "three_fingers": {
+        "precision": 0.75,
+        "recall": 0.24,
+        "f1": 0.364,
+        "support": 25
+      },
+      "four_fingers": {
+        "precision": 1.0,
+        "recall": 0.966,
+        "f1": 0.982,
+        "support": 29
+      },
+      "unknown": {
+        "precision": 0.447,
+        "recall": 0.81,
+        "f1": 0.576,
+        "support": 21
+      }
+    }
+  },
+  "E1_new": {
+    "frames": 248,
+    "accuracy": 0.9194,
+    "macro_f1_11_gestures": 0.9646,
+    "macro_f1_all_12": 0.9294,
+    "unknown_rejection_rate": 0.8095,
+    "known_false_rejection_rate": 0.0661,
+    "per_class": {
+      "open_palm": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 14
+      },
+      "closed_fist": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "thumbs_up": {
+        "precision": 0.882,
+        "recall": 1.0,
+        "f1": 0.938,
+        "support": 15
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 29
+      },
+      "peace": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 14
+      },
+      "pointing_up": {
+        "precision": 1.0,
+        "recall": 0.786,
+        "f1": 0.88,
+        "support": 28
+      },
+      "ok_sign": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      },
+      "rock_horns": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 28
+      },
+      "i_love_you": {
+        "precision": 0.938,
+        "recall": 1.0,
+        "f1": 0.968,
+        "support": 15
+      },
+      "three_fingers": {
+        "precision": 0.889,
+        "recall": 0.64,
+        "f1": 0.744,
+        "support": 25
+      },
+      "four_fingers": {
+        "precision": 1.0,
+        "recall": 0.966,
+        "f1": 0.982,
+        "support": 29
+      },
+      "unknown": {
+        "precision": 0.531,
+        "recall": 0.81,
+        "f1": 0.642,
+        "support": 21
+      }
+    }
+  },
+  "E2_old": {
+    "frames": 1633,
+    "accuracy": 0.943,
+    "macro_f1_11_gestures": 0.9655,
+    "macro_f1_all_12": 0.9445,
+    "unknown_rejection_rate": 0.9213,
+    "known_false_rejection_rate": 0.0452,
+    "per_class": {
+      "open_palm": {
+        "precision": 0.984,
+        "recall": 0.976,
+        "f1": 0.98,
+        "support": 125
+      },
+      "closed_fist": {
+        "precision": 0.969,
+        "recall": 0.921,
+        "f1": 0.944,
+        "support": 101
+      },
+      "thumbs_up": {
+        "precision": 0.973,
+        "recall": 1.0,
+        "f1": 0.986,
+        "support": 144
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.879,
+        "f1": 0.936,
+        "support": 141
+      },
+      "peace": {
+        "precision": 1.0,
+        "recall": 0.962,
+        "f1": 0.981,
+        "support": 133
+      },
+      "pointing_up": {
+        "precision": 0.972,
+        "recall": 0.972,
+        "f1": 0.972,
+        "support": 144
+      },
+      "ok_sign": {
+        "precision": 0.986,
+        "recall": 0.973,
+        "f1": 0.98,
+        "support": 149
+      },
+      "rock_horns": {
+        "precision": 1.0,
+        "recall": 0.807,
+        "f1": 0.893,
+        "support": 140
+      },
+      "i_love_you": {
+        "precision": 0.931,
+        "recall": 0.964,
+        "f1": 0.947,
+        "support": 139
+      },
+      "three_fingers": {
+        "precision": 1.0,
+        "recall": 0.979,
+        "f1": 0.989,
+        "support": 141
+      },
+      "four_fingers": {
+        "precision": 1.0,
+        "recall": 0.953,
+        "f1": 0.976,
+        "support": 149
+      },
+      "unknown": {
+        "precision": 0.632,
+        "recall": 0.921,
+        "f1": 0.75,
+        "support": 127
+      }
+    }
+  },
+  "E2_new": {
+    "frames": 1633,
+    "accuracy": 0.9406,
+    "macro_f1_11_gestures": 0.9654,
+    "macro_f1_all_12": 0.9425,
+    "unknown_rejection_rate": 0.9055,
+    "known_false_rejection_rate": 0.0478,
+    "per_class": {
+      "open_palm": {
+        "precision": 0.984,
+        "recall": 0.968,
+        "f1": 0.976,
+        "support": 125
+      },
+      "closed_fist": {
+        "precision": 0.969,
+        "recall": 0.921,
+        "f1": 0.944,
+        "support": 101
+      },
+      "thumbs_up": {
+        "precision": 0.973,
+        "recall": 1.0,
+        "f1": 0.986,
+        "support": 144
+      },
+      "thumbs_down": {
+        "precision": 1.0,
+        "recall": 0.879,
+        "f1": 0.936,
+        "support": 141
+      },
+      "peace": {
+        "precision": 1.0,
+        "recall": 0.97,
+        "f1": 0.985,
+        "support": 133
+      },
+      "pointing_up": {
+        "precision": 0.972,
+        "recall": 0.972,
+        "f1": 0.972,
+        "support": 144
+      },
+      "ok_sign": {
+        "precision": 0.986,
+        "recall": 0.96,
+        "f1": 0.973,
+        "support": 149
+      },
+      "rock_horns": {
+        "precision": 1.0,
+        "recall": 0.807,
+        "f1": 0.893,
+        "support": 140
+      },
+      "i_love_you": {
+        "precision": 0.944,
+        "recall": 0.964,
+        "f1": 0.954,
+        "support": 139
+      },
+      "three_fingers": {
+        "precision": 1.0,
+        "recall": 0.972,
+        "f1": 0.986,
+        "support": 141
+      },
+      "four_fingers": {
+        "precision": 0.986,
+        "recall": 0.96,
+        "f1": 0.973,
+        "support": 149
+      },
+      "unknown": {
+        "precision": 0.615,
+        "recall": 0.906,
+        "f1": 0.732,
+        "support": 127
+      }
+    }
+  },
+  "kfold_old_summary": {
+    "folds": 4,
+    "macro_f1_11_mean": 0.8598,
+    "macro_f1_11_std": 0.0718,
+    "accuracy_mean": 0.8015,
+    "accuracy_std": 0.0954,
+    "pooled": {
+      "frames": 6475,
+      "accuracy": 0.8056,
+      "macro_f1_11_gestures": 0.875,
+      "macro_f1_all_12": 0.8352,
+      "unknown_rejection_rate": 0.9002,
+      "known_false_rejection_rate": 0.18,
+      "per_class": {
+        "open_palm": {
+          "precision": 0.994,
+          "recall": 0.851,
+          "f1": 0.917,
+          "support": 579
+        },
+        "closed_fist": {
+          "precision": 0.955,
+          "recall": 0.816,
+          "f1": 0.88,
+          "support": 517
+        },
+        "thumbs_up": {
+          "precision": 0.979,
+          "recall": 0.852,
+          "f1": 0.911,
+          "support": 547
+        },
+        "thumbs_down": {
+          "precision": 0.993,
+          "recall": 0.898,
+          "f1": 0.943,
+          "support": 499
+        },
+        "peace": {
+          "precision": 0.959,
+          "recall": 0.877,
+          "f1": 0.916,
+          "support": 535
+        },
+        "pointing_up": {
+          "precision": 0.976,
+          "recall": 0.826,
+          "f1": 0.894,
+          "support": 533
+        },
+        "ok_sign": {
+          "precision": 0.992,
+          "recall": 0.886,
+          "f1": 0.936,
+          "support": 570
+        },
+        "rock_horns": {
+          "precision": 0.872,
+          "recall": 0.714,
+          "f1": 0.785,
+          "support": 507
+        },
+        "i_love_you": {
+          "precision": 0.96,
+          "recall": 0.652,
+          "f1": 0.777,
+          "support": 584
+        },
+        "three_fingers": {
+          "precision": 0.969,
+          "recall": 0.732,
+          "f1": 0.834,
+          "support": 549
+        },
+        "four_fingers": {
+          "precision": 0.93,
+          "recall": 0.684,
+          "f1": 0.789,
+          "support": 564
+        },
+        "unknown": {
+          "precision": 0.291,
+          "recall": 0.9,
+          "f1": 0.44,
+          "support": 491
+        }
+      }
+    }
+  },
+  "kfold_new_summary": {
+    "folds": 5,
+    "macro_f1_11_mean": 0.8535,
+    "macro_f1_11_std": 0.0636,
+    "accuracy_mean": 0.7988,
+    "accuracy_std": 0.0867,
+    "pooled": {
+      "frames": 6964,
+      "accuracy": 0.8023,
+      "macro_f1_11_gestures": 0.8717,
+      "macro_f1_all_12": 0.8329,
+      "unknown_rejection_rate": 0.9135,
+      "known_false_rejection_rate": 0.1831,
+      "per_class": {
+        "open_palm": {
+          "precision": 0.992,
+          "recall": 0.84,
+          "f1": 0.91,
+          "support": 607
+        },
+        "closed_fist": {
+          "precision": 0.968,
+          "recall": 0.824,
+          "f1": 0.89,
+          "support": 546
+        },
+        "thumbs_up": {
+          "precision": 0.976,
+          "recall": 0.858,
+          "f1": 0.913,
+          "support": 576
+        },
+        "thumbs_down": {
+          "precision": 0.994,
+          "recall": 0.901,
+          "f1": 0.945,
+          "support": 556
+        },
+        "peace": {
+          "precision": 0.964,
+          "recall": 0.863,
+          "f1": 0.911,
+          "support": 563
+        },
+        "pointing_up": {
+          "precision": 0.978,
+          "recall": 0.822,
+          "f1": 0.893,
+          "support": 589
+        },
+        "ok_sign": {
+          "precision": 0.95,
+          "recall": 0.886,
+          "f1": 0.917,
+          "support": 599
+        },
+        "rock_horns": {
+          "precision": 0.912,
+          "recall": 0.732,
+          "f1": 0.812,
+          "support": 563
+        },
+        "i_love_you": {
+          "precision": 0.955,
+          "recall": 0.659,
+          "f1": 0.78,
+          "support": 613
+        },
+        "three_fingers": {
+          "precision": 0.969,
+          "recall": 0.686,
+          "f1": 0.804,
+          "support": 599
+        },
+        "four_fingers": {
+          "precision": 0.921,
+          "recall": 0.673,
+          "f1": 0.778,
+          "support": 621
+        },
+        "unknown": {
+          "precision": 0.292,
+          "recall": 0.914,
+          "f1": 0.443,
+          "support": 532
+        }
+      }
+    }
+  },
+  "total_minutes": 11.6
+}

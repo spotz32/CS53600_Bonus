@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network icon: Wi-Fi arcs radiating from a node linked to two peer nodes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#0D1420"
+        android:pathData="M0,0h48v48h-48z" />
+    <path
+        android:strokeColor="#7AE7C7"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M19.05,21.05A7,7 0,0 1,28.95 21.05M15.51,17.51A12,12 0,0 1,32.49 17.51M11.98,13.98A17,17 0,0 1,36.02 13.98" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M24,26L12,38M24,26L36,38M12,38L36,38" />
+    <path
+        android:fillColor="#7AE7C7"
+        android:pathData="M8.8,38a3.2,3.2 0,1 0,6.4 0a3.2,3.2 0,1 0,-6.4 0zM32.8,38a3.2,3.2 0,1 0,6.4 0a3.2,3.2 0,1 0,-6.4 0z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20.5,26a3.5,3.5 0,1 0,7 0a3.5,3.5 0,1 0,-7 0z" />
+</vector>

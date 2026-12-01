@@ -43,8 +43,9 @@ to 9/9. In the separate OnePlus gesture runs, inference p50/p95 changed from
 67/94 ms to 55/81 ms, and 71/93 to 59/82 ms in a second independent pair;
 this is descriptive evidence from two runs per build.
 
-\textbf{Recognition evidence and limits.} The final training protocol (six sessions) held out
-session s01, yielding known-gesture macro F1 0.965. Earlier exploratory inspection
+\textbf{Recognition evidence and limits.} The held-out protocol trained on sessions
+s02--s06 and evaluated session s01, yielding known-gesture macro F1 0.965; the deployed
+phone model is then trained on all six sessions. Earlier exploratory inspection
 of s01 and the single-participant dataset limit generalization. Live inference
 timing is separate from this offline accuracy evaluation. Two malformed JSONL
 records were disclosed in existing derived comparisons; raw files were not repaired
@@ -62,11 +63,10 @@ pause/resume while video continues. Demonstrate Part D recovery if time permits.
 \item Present streaming and separate inference results, limitations, and lessons.
 \end{itemize}
 
-\textbf{Materials.} The final report uses the ACM \texttt{sigconf,10pt} format.
-Current-source ZIPs for Parts A--D include README files and required trained assets;
-the Part E package includes report/slides sources, PDFs, figures, and evidence.
-Repository: \url{https://github.com/spotz32/CS53600_Bonus}.
-Existing published Part A--D tags are historical milestones; the prepared ZIPs
-contain the final working-tree snapshot. Physical rehearsal, Gradescope upload,
-and private-repository collaborator access must be confirmed by the author.
+\textbf{Materials.} Code is in the public repository
+\url{https://github.com/spotz32/CS53600_Bonus}, tagged \texttt{BONUS-PartA} through
+\texttt{BONUS-PartD}; each part folder has its own README with requirements, install,
+run and test instructions. \texttt{Bonus-PartE} holds the report (ACM
+\texttt{sigconf,10pt}), this summary, the slides, figures and evidence. The custom
+trained gesture models are too large for Git and are available upon request.
 \end{document}

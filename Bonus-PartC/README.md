@@ -56,9 +56,8 @@ The system under test is Part A, in `partA/`. Follow **Sections 1.2–1.5 of
    on. On Samsung also turn off **Settings > Security and privacy > Auto Blocker**.
 2. **Glasses:** ADB enabled in **Settings > My Glasses**; accept the debugging prompt.
 3. `adb devices -l` lists both as `device`.
-4. For gesture runs, copy `gesture_forest.bin` from the submitted `Bonus-PartB.zip`
-   (`Bonus-PartB/partA/phone-receiver/src/main/assets/gesture_forest.bin`; a custom
-   model too large for Git) into `partA/phone-receiver/src/main/assets/`.
+4. For gesture runs, put `gesture_forest.bin` (a custom model too large for Git,
+   available upon request) into `partA/phone-receiver/src/main/assets/`.
 5. Build and install, from `Bonus-PartC/partA`:
 
    ```text

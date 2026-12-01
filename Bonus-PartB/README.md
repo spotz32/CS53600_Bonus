@@ -49,10 +49,15 @@ The trained models are too large for Git, so they are attached to the **`BONUS-P
 GitHub release: https://github.com/spotz32/CS53600_Bonus/releases/tag/BONUS-PartB
 (download in a browser while signed in; the repository is private).
 
+**Submitted ZIP:** these are custom models trained for this project and are too large
+for the Git repository, so the submitted `Bonus-PartB.zip` already contains all three
+files below at their target paths. If you are using the ZIP, skip this download step.
+
 | File | Put it at | Needed for | SHA-256 |
 |---|---|---|---|
 | `gesture_forest.bin` (107 MB) | `partA/phone-receiver/src/main/assets/` | recognition on the phone | `894b09b45a95ceb246a8286432f77e776758d2c5872ecb1ecb42540f75b52ae2` |
 | `gesture_classifier.joblib` (253 MB) | `models/` | laptop dashboard | `1ecbe443d0ac3ce713b51b8e952d7f094f2a45fc2d63750a25fd69a3183fcf48` |
+| `gesture_classifier_eval.joblib` (223 MB) | `models/` | held-out s01 evaluation (`scripts/evaluate.py`, Section 1.7) | `93d336546fb6fceb3cdc51b4583a04c778140ff8fa4351609734e5c6af4dc052` |
 
 `models/hand_landmarker.task` (Google's MediaPipe hand model) is already in the
 repository.

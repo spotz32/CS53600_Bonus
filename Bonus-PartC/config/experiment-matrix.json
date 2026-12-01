@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "default_run_duration_s": 210,
+  "planned_total_runs": 20,
+  "planned_total_duration_s": 4200,
+  "minimum_completed_duration_s": 3600,
+  "course_requirement_note": "This requested 10/5/5 condition plan does not independently meet the handout requirement of 10+ runs per use scenario; keep setting/network metadata and add runs if needed.",
+  "scenarios": [
+    {
+      "id": "normal",
+      "runs": 10,
+      "duration_s": 210,
+      "setting": "ordinary use; fixed repeatable setting",
+      "intervention": "none"
+    },
+    {
+      "id": "wifi_outage",
+      "runs": 5,
+      "duration_s": 210,
+      "setting": "same setting as paired normal run",
+      "intervention": "At 60 s disable glasses Wi-Fi; restore at 80 s; keep video apps running."
+    },
+    {
+      "id": "severe_disruption",
+      "runs": 5,
+      "duration_s": 210,
+      "setting": "same setting as paired normal run",
+      "intervention": "At 60 s begin a severe streaming interruption; restore at 100 s. See run-plan.json for the exact Wi-Fi or sender-stop method. Mark actual boundaries."
+    }
+  ],
+  "evaluation_scope": "part_a_streaming_only"
+}

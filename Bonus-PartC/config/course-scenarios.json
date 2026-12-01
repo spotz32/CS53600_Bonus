@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "default_run_duration_s": 150,
+  "runs_per_scenario": 10,
+  "planned_total_duration_s": 9900,
+  "scenarios": [
+    {
+      "id": "original_ethernet_backhaul",
+      "capture_root": "data/capture 1",
+      "setting": "Original controlled capture using the GAVINPURDUE 7734 Windows hotspot",
+      "network_type": "5GHz-WiFi with Ethernet backhaul",
+      "actual_video_route": "Air 2 -> Windows hotspot WLAN -> phone; phone relay -> laptop; laptop backhaul is Ethernet",
+      "runs": 40,
+      "duration_s": 210,
+      "interpretation": "The glasses-to-phone video hop is Wi-Fi. Ethernet is the laptop backhaul and must not be described as the direct wearable video link."
+    },
+    {
+      "id": "attwifi",
+      "capture_root": "data/attwifi-PartA",
+      "setting": "AT&T Wi-Fi test location; matched placement, wearer, lighting, and motion",
+      "network_type": "AT&T Wi-Fi",
+      "actual_video_route": "Air 2 -> AT&T Wi-Fi LAN -> phone; phone relay -> laptop on the same LAN",
+      "runs": 10,
+      "duration_s": 150
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+label,precision,recall,f1,support
+open_palm,,,,0
+closed_fist,,,,0
+thumbs_up,,,,0
+thumbs_down,,,,0
+peace,,,,0
+pointing_up,,,,0
+ok_sign,,,,0
+rock_horns,,,,0
+i_love_you,,,,0
+three_fingers,,,,0
+four_fingers,,,,0
+no_hand,,,,0
+unknown,,,,0

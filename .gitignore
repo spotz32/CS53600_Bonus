@@ -5,7 +5,7 @@
 .bsp/
 *.iml
 
-# Python
+# Python environments and caches (recreate with each part's Install script)
 __pycache__/
 *.pyc
 .venv/
@@ -19,15 +19,41 @@ local.properties
 *.apk
 *.aab
 
-# Generated gesture model export (~100 MB); rebuild with
-# project B/scripts/export_android.py
+# Generated gesture model export (~100 MB); rebuild with Bonus-PartB/scripts/export_android.py
 **/src/main/assets/gesture_forest.bin
-project B/reports/generated/android-parity.bin
+Bonus-PartB/reports/generated/android-parity.bin
 
-# Raw field captures stay local (see data/README.md)
-data/*
-!data/.gitignore
-!data/README.md
+# Collected captures and training recordings stay local (large); back up each part's data/
+Bonus-PartB/data/raw/
+Bonus-PartB/data/excluded/
+Bonus-PartC/data/
+Bonus-PartD/data/
+data/
+
+# Trained Part B models (large); recreate with Bonus-PartB/scripts/train.py
+Bonus-PartB/models/*.joblib
+Bonus-PartB/models/*.splits.json
+Bonus-PartB/reports/generated/
+
+# Part C runtime state
+Bonus-PartC/instances/
+Bonus-PartC/state/
+Bonus-PartC/session.lock
+Bonus-PartD/partC/instances/
+Bonus-PartD/partC/state/
+Bonus-PartD/partC/session.lock
+
+# Part E: downloaded compiler and LaTeX intermediates
+Bonus-PartE/tools/
+Bonus-PartE/*.aux
+Bonus-PartE/*.log
+Bonus-PartE/*.out
+Bonus-PartE/*.toc
+Bonus-PartE/*.nav
+Bonus-PartE/*.snm
+Bonus-PartE/*.bbl
+Bonus-PartE/*.blg
+Bonus-PartE/*.xdv
 
 # OS files
 .DS_Store
